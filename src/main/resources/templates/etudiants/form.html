@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle}">Formulaire Étudiant</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0f1117;
+            --bg-card: #1a1d27;
+            --bg-surface: #22263a;
+            --accent-gold: #c9a84c;
+            --accent-gold-light: #e8c97a;
+            --accent-green: #2dce89;
+            --accent-red: #f5365c;
+            --accent-orange: #fb6340;
+            --text-primary: #e8e6e1;
+            --text-muted: #8b8fa8;
+            --border: rgba(201,168,76,0.15);
+        }
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 300;
+            min-height: 100vh;
+        }
+        .navbar {
+            background: linear-gradient(90deg, #0f1117 0%, #1a1d27 100%) !important;
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 0;
+        }
+        .navbar-brand {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            color: var(--accent-gold) !important;
+        }
+        .nav-link {
+            color: var(--text-muted) !important;
+            font-size: 0.82rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+        .nav-link:hover { color: var(--accent-gold) !important; }
+
+        .page-wrapper {
+            min-height: calc(100vh - 65px);
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 3rem 1rem;
+        }
+        .form-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 580px;
+            overflow: hidden;
+        }
+        .form-card-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .form-card-header.create { background: linear-gradient(135deg, rgba(201,168,76,0.1), rgba(201,168,76,0.03)); }
+        .form-card-header.edit   { background: linear-gradient(135deg, rgba(45,206,137,0.08), rgba(45,206,137,0.02)); }
+        .form-card-header h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            margin: 0;
+            color: var(--text-primary);
+        }
+        .form-card-header .subtitle {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+            letter-spacing: 0.05em;
+        }
+
+        .form-card-body { padding: 2rem; }
+
+        /* FORM CONTROLS */
+        .form-label {
+            font-size: 0.72rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+        .form-control {
+            background: var(--bg-surface);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 9px;
+            color: var(--text-primary);
+            padding: 0.65rem 1rem;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.9rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-control::placeholder { color: var(--text-muted); }
+        .form-control:focus {
+            background: var(--bg-surface);
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 0 3px rgba(201,168,76,0.12);
+            color: var(--text-primary);
+        }
+        .form-text { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
+        .text-danger { font-size: 0.78rem; color: var(--accent-red) !important; margin-top: 4px; }
+
+        /* INFO BLOCK (edit mode) */
+        .info-block {
+            background: rgba(45,206,137,0.06);
+            border: 1px solid rgba(45,206,137,0.15);
+            border-radius: 10px;
+            padding: 1rem 1.25rem;
+            font-size: 0.88rem;
+            margin-bottom: 1.5rem;
+        }
+        .info-block .info-title {
+            font-size: 0.72rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--accent-green);
+            margin-bottom: 0.6rem;
+        }
+        .info-block ul {
+            margin: 0; padding-left: 1.2rem;
+            color: var(--text-muted);
+        }
+        .info-block ul li { margin-bottom: 3px; }
+        .info-block ul li strong { color: var(--text-primary); font-weight: 500; }
+        .tag-gold  { display:inline-block; padding: 1px 8px; border-radius:5px; font-size:0.8rem;
+                     background: rgba(201,168,76,0.12); color: var(--accent-gold); border: 1px solid rgba(201,168,76,0.25); }
+        .tag-green { display:inline-block; padding: 1px 8px; border-radius:5px; font-size:0.8rem;
+                     background: rgba(45,206,137,0.12); color: var(--accent-green); border: 1px solid rgba(45,206,137,0.25); }
+        .tag-red   { display:inline-block; padding: 1px 8px; border-radius:5px; font-size:0.8rem;
+                     background: rgba(245,54,92,0.12); color: var(--accent-red); border: 1px solid rgba(245,54,92,0.25); }
+
+        /* ERROR BLOCK */
+        .error-block {
+            background: rgba(245,54,92,0.07);
+            border: 1px solid rgba(245,54,92,0.2);
+            border-radius: 10px;
+            padding: 0.9rem 1.2rem;
+            color: var(--accent-red);
+            font-size: 0.88rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* SEPARATOR */
+        .form-sep { border-color: var(--border); margin: 1.5rem 0; }
+
+        /* BUTTONS */
+        .btn-gold {
+            background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-gold-light) 100%);
+            color: #0f1117; border: none; font-weight: 500;
+            font-size: 0.88rem; padding: 0.6rem 1.4rem;
+            border-radius: 9px; transition: opacity 0.2s, transform 0.15s;
+            cursor: pointer;
+        }
+        .btn-gold:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn-outline-neutral {
+            background: transparent; color: var(--text-muted);
+            border: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.88rem; padding: 0.6rem 1.4rem;
+            border-radius: 9px; transition: all 0.2s;
+            text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+        }
+        .btn-outline-neutral:hover { color: var(--text-primary); border-color: rgba(255,255,255,0.2); }
+
+        .form-card-footer {
+            padding: 1rem 2rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* STEP INDICATOR */
+        .step-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 1.5rem;
+        }
+        .step { width: 6px; height: 6px; border-radius: 50%; background: var(--bg-surface); }
+        .step.active { background: var(--accent-gold); width: 18px; border-radius: 3px; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/}">
+            <i class="bi bi-journal-text me-2"></i>Gestion des Notes
+        </a>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link" th:href="@{/etudiants}">
+                <i class="bi bi-arrow-left me-1"></i>Retour à la liste
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="page-wrapper">
+    <div class="form-card">
+        <div class="form-card-header" th:classappend="${etudiant.id != null} ? ' edit' : ' create'">
+            <div class="step-indicator">
+                <div class="step active"></div>
+                <div class="step"></div>
+                <div class="step"></div>
+            </div>
+            <h3>
+                <i th:class="${etudiant.id != null} ? 'bi bi-pencil-square me-2' : 'bi bi-person-plus me-2'"></i>
+                <span th:text="${etudiant.id != null} ? 'Modifier l\'étudiant' : 'Nouvel étudiant'"></span>
+            </h3>
+            <div class="subtitle" th:text="${etudiant.id != null} ? 'Mise à jour des informations' : 'Enregistrement d\'un nouvel étudiant'"></div>
+        </div>
+
+        <div class="form-card-body">
+
+            <!-- Erreur -->
+            <div th:if="${error != null}" class="error-block">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                <span th:text="${error}">Erreur</span>
+            </div>
+
+            <!-- Info bloc mode édition -->
+            <!-- ✅ Utilise ${moyenne} et ${estAdmis} du contrôleur, PAS les méthodes de l'entité -->
+            <div th:if="${etudiant.id != null}" class="info-block">
+                <div class="info-title"><i class="bi bi-info-circle me-1"></i>Dossier actuel</div>
+                <ul>
+                    <li>Matricule : <span class="tag-gold" th:text="${etudiant.matricule}">ETU001</span></li>
+                    <li th:if="${moyenne != null and moyenne > 0}">
+                        Moyenne :
+                        <span th:classappend="${estAdmis} ? 'tag-green' : 'tag-red'"
+                              th:text="${#numbers.formatDecimal(moyenne, 1, 2)}">15.5</span>
+                    </li>
+                    <li th:if="${etudiant.notes != null and etudiant.notes.size() > 0}">
+                        Notes : <strong th:text="${etudiant.notes.size()}">3</strong> matière(s)
+                    </li>
+                </ul>
+            </div>
+
+            <!-- FORM -->
+            <form th:action="${etudiant.id != null} ? @{/etudiants/{id}(id=${etudiant.id})} : @{/etudiants}"
+                  method="post" th:object="${etudiant}">
+
+                <div class="mb-3">
+                    <label for="matricule" class="form-label">
+                        <i class="bi bi-card-text me-1"></i>Matricule *
+                    </label>
+                    <input type="text" class="form-control" id="matricule" th:field="*{matricule}"
+                           required placeholder="Ex: ETU001">
+                    <div class="form-text">Identifiant unique de l'étudiant</div>
+                    <div th:if="${#fields.hasErrors('matricule')}" class="text-danger">
+                        <span th:errors="*{matricule}"></span>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-6">
+                        <label for="nom" class="form-label"><i class="bi bi-person me-1"></i>Nom *</label>
+                        <input type="text" class="form-control" id="nom" th:field="*{nom}"
+                               required placeholder="Dupont">
+                        <div th:if="${#fields.hasErrors('nom')}" class="text-danger">
+                            <span th:errors="*{nom}"></span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="prenom" class="form-label"><i class="bi bi-person me-1"></i>Prénom *</label>
+                        <input type="text" class="form-control" id="prenom" th:field="*{prenom}"
+                               required placeholder="Jean">
+                        <div th:if="${#fields.hasErrors('prenom')}" class="text-danger">
+                            <span th:errors="*{prenom}"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="age" class="form-label"><i class="bi bi-calendar me-1"></i>Âge *</label>
+                    <input type="number" class="form-control" id="age" th:field="*{age}"
+                           min="15" max="70" required placeholder="20">
+                    <div class="form-text">Entre 15 et 70 ans</div>
+                    <div th:if="${#fields.hasErrors('age')}" class="text-danger">
+                        <span th:errors="*{age}"></span>
+                    </div>
+                </div>
+
+                <hr class="form-sep">
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <a th:href="@{/etudiants}" class="btn-outline-neutral">
+                        <i class="bi bi-x-circle"></i> Annuler
+                    </a>
+                    <button type="submit" class="btn-gold">
+                        <i th:class="${etudiant.id != null} ? 'bi bi-check-circle me-1' : 'bi bi-save me-1'"></i>
+                        <span th:text="${etudiant.id != null} ? 'Mettre à jour' : 'Enregistrer'"></span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="form-card-footer">
+            <i class="bi bi-lock me-1"></i> * Champs obligatoires
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

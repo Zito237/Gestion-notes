@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle}">Moyenne de la Classe</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0f1117; --bg-card: #1a1d27; --bg-surface: #22263a;
+            --accent-gold: #c9a84c; --accent-gold-light: #e8c97a;
+            --accent-green: #2dce89; --accent-red: #f5365c;
+            --accent-blue: #5e72e4;
+            --text-primary: #e8e6e1; --text-muted: #8b8fa8;
+            --border: rgba(201,168,76,0.15);
+        }
+        * { box-sizing: border-box; }
+        body { background-color: var(--bg-main); color: var(--text-primary); font-family: 'DM Sans', sans-serif; font-weight: 300; min-height: 100vh; }
+        .navbar { background: linear-gradient(90deg, #0f1117 0%, #1a1d27 100%) !important; border-bottom: 1px solid var(--border); padding: 1rem 0; }
+        .navbar-brand { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--accent-gold) !important; }
+        .nav-link { color: var(--text-muted) !important; font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; transition: color 0.2s; }
+        .nav-link:hover { color: var(--accent-gold) !important; }
+        .page-header { padding: 2.5rem 0 1.5rem; border-bottom: 1px solid var(--border); margin-bottom: 2rem; }
+        .page-title { font-family: 'Playfair Display', serif; font-size: 2rem; margin: 0; }
+        .page-title span { color: var(--accent-gold); }
+
+        /* Moyenne hero */
+        .moyenne-hero { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 3rem 2rem; text-align: center; margin-bottom: 1.5rem; position: relative; overflow: hidden; }
+        .moyenne-hero::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, transparent, var(--accent-gold), transparent); }
+        .moyenne-big { font-family: 'Playfair Display', serif; font-size: 5rem; line-height: 1; }
+        .moyenne-big.ok   { color: var(--accent-green); }
+        .moyenne-big.fail { color: var(--accent-red); }
+        .classe-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 18px; border-radius: 20px; font-size: 0.87rem; margin-top: 1rem; }
+        .classe-ok   { background: rgba(45,206,137,0.1); color: var(--accent-green); border: 1px solid rgba(45,206,137,0.25); }
+        .classe-fail { background: rgba(245,54,92,0.1);  color: var(--accent-red);   border: 1px solid rgba(245,54,92,0.25); }
+
+        /* Progress bar custom */
+        .progress-track { background: rgba(255,255,255,0.06); border-radius: 6px; height: 10px; overflow: hidden; position: relative; }
+        .progress-fill-ok   { height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--accent-green), #56efac); transition: width 0.8s ease; }
+        .progress-fill-fail { height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--accent-red), #f87997); transition: width 0.8s ease; }
+        .progress-marker { position: absolute; top: -4px; bottom: -4px; width: 2px; background: rgba(201,168,76,0.6); }
+        .progress-label { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.78rem; color: var(--text-muted); }
+
+        .stat-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 1.5rem; display: flex; align-items: center; gap: 1rem; }
+        .stat-icon { width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+        .stat-icon.blue   { background: rgba(94,114,228,0.12); color: var(--accent-blue); }
+        .stat-icon.green  { background: rgba(45,206,137,0.12); color: var(--accent-green); }
+        .stat-icon.gold   { background: rgba(201,168,76,0.12); color: var(--accent-gold); }
+        .stat-value { font-family: 'Playfair Display', serif; font-size: 1.8rem; line-height: 1; }
+        .stat-label { font-size: 0.72rem; color: var(--text-muted); letter-spacing: 0.1em; text-transform: uppercase; margin-top: 3px; }
+
+        /* Comparaison premier/dernier */
+        .compare-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; text-align: center; }
+        .compare-score { font-family: 'Playfair Display', serif; font-size: 2.5rem; margin: 0.5rem 0; }
+        .compare-name { font-size: 0.9rem; color: var(--text-muted); }
+        .compare-ecart { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.78rem; margin-top: 0.5rem; }
+        .ecart-pos { background: rgba(45,206,137,0.1); color: var(--accent-green); border: 1px solid rgba(45,206,137,0.2); }
+        .ecart-neg { background: rgba(245,54,92,0.1);  color: var(--accent-red);   border: 1px solid rgba(245,54,92,0.2); }
+
+        .section-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 1.5rem; }
+        .section-head { background: var(--bg-surface); padding: 0.9rem 1.25rem; font-family: 'Playfair Display', serif; font-size: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+        .section-head i { color: var(--accent-gold); }
+        .section-body { padding: 1.25rem; }
+
+        .point-item { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.4rem 0; font-size: 0.87rem; color: var(--text-muted); }
+        .point-item i { margin-top: 2px; flex-shrink: 0; }
+
+        .btn-gold { background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-gold-light) 100%); color: #0f1117; border: none; font-weight: 500; font-size: 0.85rem; padding: 0.5rem 1.1rem; border-radius: 8px; transition: opacity 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+        .btn-gold:hover { opacity: 0.9; color: #0f1117; }
+        .btn-outline-gold { background: transparent; color: var(--accent-gold); border: 1px solid rgba(201,168,76,0.4); font-size: 0.85rem; padding: 0.5rem 1.1rem; border-radius: 8px; transition: all 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-outline-gold:hover { background: rgba(201,168,76,0.1); color: var(--accent-gold-light); }
+        .btn-outline-muted { background: transparent; color: var(--text-muted); border: 1px solid var(--border); font-size: 0.85rem; padding: 0.5rem 1.1rem; border-radius: 8px; transition: all 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-outline-muted:hover { color: var(--text-primary); }
+        .page-footer { margin-top: 2.5rem; padding: 1.5rem 0; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/}"><i class="bi bi-journal-text me-2"></i>Gestion des Notes</a>
+        <div class="navbar-nav ms-auto d-flex flex-row gap-3">
+            <a class="nav-link" th:href="@{/}"><i class="bi bi-house me-1"></i>Accueil</a>
+            <a class="nav-link" th:href="@{/menu}"><i class="bi bi-grid me-1"></i>Menu</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title">Moyenne de la <span>Classe</span></h1>
+    </div>
+
+    <!-- Moyenne hero -->
+    <div class="moyenne-hero">
+        <div class="text-muted mb-2" style="font-size:0.78rem;letter-spacing:0.12em;text-transform:uppercase">Moyenne générale</div>
+        <div th:class="${stats.moyenneClasse >= 10 ? 'moyenne-big ok' : 'moyenne-big fail'}"
+             th:text="${#numbers.formatDecimal(stats.moyenneClasse, 1, 2)}">12.50</div>
+        <div style="color:var(--text-muted);font-size:1.2rem">/20</div>
+        <div>
+            <span class="classe-badge classe-ok"   th:if="${stats.moyenneClasse >= 10}"><i class="bi bi-check-circle-fill"></i> Classe admise</span>
+            <span class="classe-badge classe-fail" th:if="${stats.moyenneClasse < 10}"><i class="bi bi-x-circle-fill"></i> Classe non admise</span>
+        </div>
+    </div>
+
+    <!-- Barre de progression -->
+    <div class="section-card mb-4">
+        <div class="section-body">
+            <div class="progress-label"><span>0</span><span th:text="${#numbers.formatDecimal(stats.moyenneClasse, 1, 2)}">12.5</span><span>20</span></div>
+            <div class="progress-track" style="height:14px;margin-bottom:0.5rem;">
+                <div th:class="${stats.moyenneClasse >= 10 ? 'progress-fill-ok' : 'progress-fill-fail'}"
+                     th:style="'width:' + ${stats.moyenneClasse * 5} + '%'"></div>
+                <!-- Marqueur 10/20 à 50% -->
+                <div class="progress-marker" style="left:50%"></div>
+            </div>
+            <div class="text-center mt-2" style="font-size:0.8rem;color:var(--text-muted)">
+                Seuil d'admission : 10/20
+                <span th:if="${stats.moyenneClasse >= 10}" style="color:var(--accent-green)">
+                    (+<span th:text="${#numbers.formatDecimal(stats.moyenneClasse - 10, 1, 2)}"></span> pts)
+                </span>
+                <span th:if="${stats.moyenneClasse < 10}" style="color:var(--accent-red)">
+                    (-<span th:text="${#numbers.formatDecimal(10 - stats.moyenneClasse, 1, 2)}"></span> pts)
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon blue"><i class="bi bi-people"></i></div>
+                <div><div class="stat-value" th:text="${stats.nombreEtudiants}">0</div><div class="stat-label">Étudiants</div></div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon green"><i class="bi bi-check-circle"></i></div>
+                <div><div class="stat-value" th:text="${stats.nombreAdmis}">0</div><div class="stat-label">Admis</div></div>
+            </div>
+        </div>
+        <div class="col-6 col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon gold"><i class="bi bi-percent"></i></div>
+                <div><div class="stat-value" th:text="${#numbers.formatDecimal(stats.tauxReussite, 1, 1) + '%'}">0%</div><div class="stat-label">Taux réussite</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Comparaison Premier / Classe / Dernier -->
+    <div class="section-card mb-4">
+        <div class="section-head"><i class="bi bi-bar-chart"></i> Comparaison</div>
+        <div class="section-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="compare-card" style="border-color:rgba(45,206,137,0.2)">
+                        <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">🏆 Premier</div>
+                        <div class="compare-score" style="color:var(--accent-green)"
+                             th:text="${stats.premier != null} ? ${#numbers.formatDecimal(stats.premier.moyenne, 1, 2)} : '—'">18.5</div>
+                        <div class="compare-name" th:text="${stats.premier != null} ? ${stats.premier.nom + ' ' + stats.premier.prenom} : 'N/A'">Jean D.</div>
+                        <div>
+                            <span class="compare-ecart ecart-pos" th:if="${stats.premier != null}">
+                                +<span th:text="${#numbers.formatDecimal(stats.premier.moyenne - stats.moyenneClasse, 1, 2)}">6.0</span> pts
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="compare-card" style="border-color:rgba(94,114,228,0.3)">
+                        <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">📊 Classe</div>
+                        <div class="compare-score" style="color:var(--accent-blue)" th:text="${#numbers.formatDecimal(stats.moyenneClasse, 1, 2)}">12.5</div>
+                        <div class="compare-name">Référence</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="compare-card" style="border-color:rgba(245,54,92,0.2)">
+                        <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em">⬇️ Dernier</div>
+                        <div class="compare-score" style="color:var(--accent-red)"
+                             th:text="${stats.dernier != null} ? ${#numbers.formatDecimal(stats.dernier.moyenne, 1, 2)} : '—'">8.5</div>
+                        <div class="compare-name" th:text="${stats.dernier != null} ? ${stats.dernier.nom + ' ' + stats.dernier.prenom} : 'N/A'">Marie D.</div>
+                        <div>
+                            <span class="compare-ecart ecart-neg" th:if="${stats.dernier != null}">
+                                -<span th:text="${#numbers.formatDecimal(stats.moyenneClasse - stats.dernier.moyenne, 1, 2)}">4.0</span> pts
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analyse -->
+    <div class="section-card">
+        <div class="section-head"><i class="bi bi-clipboard-data"></i> Analyse</div>
+        <div class="section-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p style="font-size:0.8rem;color:var(--accent-green);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.75rem">Points forts</p>
+                    <div class="point-item" th:if="${stats.moyenneClasse >= 10}"><i class="bi bi-check-circle-fill" style="color:var(--accent-green)"></i> Classe admise collectivement</div>
+                    <div class="point-item" th:if="${stats.tauxReussite >= 70}"><i class="bi bi-check-circle-fill" style="color:var(--accent-green)"></i> Taux de réussite élevé (≥70%)</div>
+                    <div class="point-item" th:if="${stats.premier != null and stats.premier.moyenne >= 15}"><i class="bi bi-check-circle-fill" style="color:var(--accent-green)"></i> Présence d'élèves excellents (≥15)</div>
+                </div>
+                <div class="col-md-6">
+                    <p style="font-size:0.8rem;color:var(--accent-gold);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.75rem">Points d'amélioration</p>
+                    <div class="point-item" th:if="${stats.moyenneClasse < 12}"><i class="bi bi-exclamation-triangle" style="color:var(--accent-gold)"></i> Moyenne inférieure à 12</div>
+                    <div class="point-item" th:if="${stats.tauxReussite < 60}"><i class="bi bi-exclamation-triangle" style="color:var(--accent-gold)"></i> Taux de réussite à améliorer</div>
+                    <div class="point-item" th:if="${stats.dernier != null and stats.dernier.moyenne < 8}"><i class="bi bi-exclamation-triangle" style="color:var(--accent-gold)"></i> Élèves en grande difficulté</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="page-footer">
+        <a th:href="@{/menu}" class="btn-outline-muted"><i class="bi bi-arrow-left"></i> Menu</a>
+        <div class="d-flex gap-2">
+            <button onclick="window.print()" class="btn-outline-gold"><i class="bi bi-printer"></i> Imprimer</button>
+            <a th:href="@{/rapports/au-dessus-moyenne}" class="btn-gold"><i class="bi bi-arrow-up-circle"></i> Voir les performants</a>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle}">Saisie Multiple</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0f1117;
+            --bg-card: #1a1d27;
+            --bg-surface: #22263a;
+            --accent-gold: #c9a84c;
+            --accent-gold-light: #e8c97a;
+            --accent-green: #2dce89;
+            --accent-red: #f5365c;
+            --accent-orange: #fb6340;
+            --text-primary: #e8e6e1;
+            --text-muted: #8b8fa8;
+            --border: rgba(201,168,76,0.15);
+        }
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 300;
+            min-height: 100vh;
+        }
+        .navbar {
+            background: linear-gradient(90deg, #0f1117 0%, #1a1d27 100%) !important;
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 0;
+        }
+        .navbar-brand { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--accent-gold) !important; }
+        .nav-link { color: var(--text-muted) !important; font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; }
+        .nav-link:hover { color: var(--accent-gold) !important; }
+
+        .page-header {
+            padding: 2.5rem 0 1.5rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 2rem;
+        }
+        .page-title { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--text-primary); margin: 0; }
+        .page-title span { color: var(--accent-gold); }
+
+        /* FORM CONTROLS */
+        .form-label { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+        .form-control {
+            background: var(--bg-surface);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 9px;
+            color: var(--text-primary);
+            padding: 0.65rem 1rem;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.9rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-control::placeholder { color: var(--text-muted); }
+        .form-control:focus {
+            background: var(--bg-surface);
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 0 3px rgba(201,168,76,0.12);
+            color: var(--text-primary);
+        }
+        .form-control.is-invalid { border-color: var(--accent-red) !important; }
+        .form-text { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
+
+        /* STUDENT CARD */
+        .student-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+            transition: border-color 0.2s;
+        }
+        .student-card.invalid { border-color: rgba(245,54,92,0.4) !important; }
+        .student-card-header {
+            background: var(--bg-surface);
+            padding: 0.75rem 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .student-number {
+            width: 28px; height: 28px;
+            background: rgba(201,168,76,0.12);
+            border: 1px solid rgba(201,168,76,0.25);
+            border-radius: 6px;
+            color: var(--accent-gold);
+            font-size: 0.8rem;
+            font-weight: 500;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .student-card-header span { font-size: 0.85rem; color: var(--text-muted); }
+        .student-card-body { padding: 1.25rem; }
+
+        /* INFO BOX */
+        .info-box {
+            background: rgba(201,168,76,0.05);
+            border: 1px solid rgba(201,168,76,0.15);
+            border-radius: 10px;
+            padding: 1rem 1.25rem;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+        .info-box .info-title { color: var(--accent-gold); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.5rem; }
+        .info-box ul { margin: 0; padding-left: 1.2rem; }
+        .info-box ul li { margin-bottom: 3px; }
+
+        /* PREVIEW BOX */
+        .preview-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1rem 1.25rem;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            min-height: 60px;
+            margin-bottom: 1.5rem;
+            transition: border-color 0.2s;
+        }
+        .preview-box.active { border-color: rgba(45,206,137,0.3); }
+
+        /* TOOLBAR */
+        .form-toolbar {
+            position: sticky;
+            bottom: 0;
+            background: var(--bg-main);
+            border-top: 1px solid var(--border);
+            padding: 1rem 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+
+        /* BUTTONS */
+        .btn-gold {
+            background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-gold-light) 100%);
+            color: #0f1117; border: none; font-weight: 500;
+            font-size: 0.88rem; padding: 0.6rem 1.3rem;
+            border-radius: 9px; transition: opacity 0.2s, transform 0.15s; cursor: pointer;
+        }
+        .btn-gold:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn-gold:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+        .btn-outline-gold {
+            background: transparent; color: var(--accent-gold);
+            border: 1px solid rgba(201,168,76,0.4);
+            font-size: 0.88rem; padding: 0.6rem 1.3rem;
+            border-radius: 9px; transition: all 0.2s; cursor: pointer;
+        }
+        .btn-outline-gold:hover { background: rgba(201,168,76,0.1); color: var(--accent-gold-light); }
+        .btn-outline-neutral {
+            background: transparent; color: var(--text-muted);
+            border: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.88rem; padding: 0.6rem 1.3rem;
+            border-radius: 9px; transition: all 0.2s;
+            text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+        }
+        .btn-outline-neutral:hover { color: var(--text-primary); border-color: rgba(255,255,255,0.2); }
+
+        /* EFFECTIF INPUT PAGE */
+        .center-card {
+            max-width: 520px;
+            margin: 3rem auto;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        .center-card-header {
+            background: linear-gradient(135deg, rgba(201,168,76,0.1), rgba(201,168,76,0.02));
+            padding: 1.75rem 2rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .center-card-header h3 { font-family: 'Playfair Display', serif; font-size: 1.6rem; margin: 0; }
+        .center-card-body { padding: 2rem; }
+        .center-card-footer { padding: 1rem 2rem; border-top: 1px solid var(--border); font-size: 0.75rem; color: var(--text-muted); }
+
+        .effectif-input {
+            font-size: 2rem;
+            text-align: center;
+            font-family: 'Playfair Display', serif;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--accent-gold);
+            padding: 1rem;
+            width: 100%;
+            margin: 1rem 0;
+        }
+        .effectif-input:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 0 3px rgba(201,168,76,0.12);
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/}">
+            <i class="bi bi-journal-text me-2"></i>Gestion des Notes
+        </a>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link" th:href="@{/etudiants}">
+                <i class="bi bi-arrow-left me-1"></i>Retour
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+
+    <!-- ===== MODE A : PAGE EFFECTIF (multi-form.html) ===== -->
+    <div th:if="${effectif == null}">
+        <div class="center-card">
+            <div class="center-card-header">
+                <h3><i class="bi bi-people-fill me-2" style="color:var(--accent-gold)"></i>Saisie <span style="color:var(--accent-gold)">multiple</span></h3>
+                <div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">Enregistrez toute une classe en une seule opération</div>
+            </div>
+            <div class="center-card-body">
+                <div class="info-box">
+                    <div class="info-title"><i class="bi bi-info-circle me-1"></i>Instructions</div>
+                    <ul>
+                        <li>Entrez le nombre d'étudiants à ajouter</li>
+                        <li>Vous serez redirigé vers les formulaires de saisie</li>
+                        <li>Les matricules seront pré-remplis automatiquement</li>
+                    </ul>
+                </div>
+
+                <form th:action="@{/etudiants/saisie-multiple}" method="post">
+                    <label class="form-label"><i class="bi bi-123 me-1"></i>Effectif de la classe *</label>
+                    <input type="number" class="effectif-input" id="effectif" name="effectif"
+                           min="1" max="100" required placeholder="25">
+                    <div class="form-text text-center">Nombre d'étudiants à ajouter (1 – 100)</div>
+
+                    <div class="preview-box mt-3" id="previewBox">
+                        <span id="previewText" style="color:var(--text-muted);">Entrez un nombre pour voir l'aperçu...</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-2">
+                        <a th:href="@{/etudiants}" class="btn-outline-neutral">
+                            <i class="bi bi-x-circle"></i> Annuler
+                        </a>
+                        <button type="submit" class="btn-gold">
+                            <i class="bi bi-arrow-right-circle me-1"></i> Continuer
+                        </button>
+                    </div>
+                </form>
+            </div>
+            <div class="center-card-footer">
+                <i class="bi bi-lightning me-1"></i>Fonctionnalité de saisie rapide de classe
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MODE B : PAGE SAISIE (multi-saisie.html) ===== -->
+    <div th:if="${effectif != null}">
+        <div class="page-header d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="page-title">Saisie de <span th:text="${effectif}">25</span> <span>Étudiants</span></h1>
+                <p style="font-size:0.85rem;color:var(--text-muted);margin:4px 0 0;">Remplissez les informations de chaque étudiant</p>
+            </div>
+            <div style="background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.25);border-radius:8px;padding:6px 14px;font-size:0.85rem;color:var(--accent-gold);">
+                Effectif : <strong th:text="${effectif}">25</strong>
+            </div>
+        </div>
+
+        <div class="info-box mb-4">
+            <div class="info-title"><i class="bi bi-exclamation-triangle me-1"></i>Important</div>
+            Tous les champs sont obligatoires. Les matricules sont suggérés mais modifiables. Vérifiez l'absence de doublons avant d'enregistrer.
+        </div>
+
+        <form th:action="@{/etudiants}" method="post" id="multiForm">
+            <div id="etudiantsContainer">
+                <!-- Généré par JS -->
+            </div>
+            <div class="form-toolbar">
+                <a th:href="@{/etudiants/saisie-multiple}" class="btn-outline-neutral">
+                    <i class="bi bi-arrow-left"></i> Retour
+                </a>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn-outline-gold" onclick="validateForm()">
+                        <i class="bi bi-check-circle me-1"></i> Vérifier la saisie
+                    </button>
+                    <button type="submit" class="btn-gold" id="submitBtn" disabled>
+                        <i class="bi bi-save me-1"></i> Enregistrer tous
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+</div>
+
+<!-- Template card étudiant -->
+<template id="etudiantTemplate">
+    <div class="student-card etudiant-card">
+        <div class="student-card-header">
+            <div class="student-number etudiant-number">1</div>
+            <span>Étudiant <span class="etudiant-number-label">1</span></span>
+        </div>
+        <div class="student-card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Matricule *</label>
+                    <input type="text" class="form-control matricule" name="matricules" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Nom *</label>
+                    <input type="text" class="form-control nom" name="noms" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Prénom *</label>
+                    <input type="text" class="form-control prenom" name="prenoms" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Âge *</label>
+                    <input type="number" class="form-control age" name="ages" min="15" max="70" required placeholder="20">
+                    <div class="form-text">15 – 70 ans</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Aperçu effectif
+    const effectifInput = document.getElementById('effectif');
+    if (effectifInput) {
+        effectifInput.addEventListener('input', function () {
+            const n = parseInt(this.value);
+            const box = document.getElementById('previewBox');
+            const text = document.getElementById('previewText');
+            if (n > 0 && n <= 100) {
+                box.classList.add('active');
+                text.innerHTML = `<i class="bi bi-check-circle" style="color:var(--accent-green)"></i>
+                    <strong style="color:var(--text-primary)">${n} étudiant(s)</strong> seront créés.
+                    Matricules de ETU001 à ETU${String(n).padStart(3,'0')}.`;
+            } else if (n > 100) {
+                box.classList.remove('active');
+                text.innerHTML = `<i class="bi bi-exclamation-triangle" style="color:var(--accent-orange)"></i> Maximum 100 étudiants.`;
+            } else {
+                box.classList.remove('active');
+                text.innerHTML = `<span style="color:var(--text-muted)">Entrez un nombre pour voir l'aperçu...</span>`;
+            }
+        });
+    }
+
+    // Génération des cards étudiants
+    const effectif = /*[[${effectif}]]*/ null;
+    const container = document.getElementById('etudiantsContainer');
+    const template = document.getElementById('etudiantTemplate');
+    const submitBtn = document.getElementById('submitBtn');
+
+    if (effectif && container && template) {
+        for (let i = 0; i < effectif; i++) {
+            const clone = template.content.cloneNode(true);
+            clone.querySelectorAll('.etudiant-number').forEach(el => el.textContent = i + 1);
+            clone.querySelector('.etudiant-number-label').textContent = i + 1;
+            const mat = clone.querySelector('.matricule');
+            mat.value = `ETU${String(i + 1).padStart(3, '0')}`;
+            container.appendChild(clone);
+        }
+
+        container.addEventListener('input', e => {
+            const card = e.target.closest('.etudiant-card');
+            if (card) card.classList.remove('invalid');
+        });
+    }
+
+    function validateForm() {
+        let allValid = true;
+        const cards = document.querySelectorAll('.etudiant-card');
+        const matricules = new Set();
+
+        cards.forEach((card, i) => {
+            const m = card.querySelector('.matricule').value.trim();
+            const n = card.querySelector('.nom').value.trim();
+            const p = card.querySelector('.prenom').value.trim();
+            const a = parseInt(card.querySelector('.age').value);
+
+            if (!m || !n || !p || isNaN(a)) {
+                card.classList.add('invalid');
+                allValid = false;
+            } else {
+                card.classList.remove('invalid');
+            }
+            if (matricules.has(m)) {
+                alert(`Matricule dupliqué : ${m}`);
+                allValid = false;
+            }
+            matricules.add(m);
+            if (a < 15 || a > 70) {
+                alert(`Étudiant ${i + 1} : l'âge doit être entre 15 et 70 ans.`);
+                allValid = false;
+            }
+        });
+
+        if (allValid) {
+            submitBtn.disabled = false;
+            alert('✓ Tous les champs sont valides. Vous pouvez enregistrer.');
+        } else {
+            submitBtn.disabled = true;
+        }
+    }
+</script>
+</body>
+</html>

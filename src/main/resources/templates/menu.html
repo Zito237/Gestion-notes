@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle}">Menu Principal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0f1117; --bg-card: #1a1d27; --bg-surface: #22263a;
+            --accent-gold: #c9a84c; --accent-gold-light: #e8c97a;
+            --accent-green: #2dce89; --accent-red: #f5365c;
+            --accent-blue: #5e72e4; --accent-orange: #fb6340;
+            --text-primary: #e8e6e1; --text-muted: #8b8fa8;
+            --border: rgba(201,168,76,0.15);
+        }
+        * { box-sizing: border-box; }
+        body { background-color: var(--bg-main); color: var(--text-primary); font-family: 'DM Sans', sans-serif; font-weight: 300; min-height: 100vh; }
+
+        .navbar { background: linear-gradient(90deg, #0f1117 0%, #1a1d27 100%) !important; border-bottom: 1px solid var(--border); padding: 1rem 0; }
+        .navbar-brand { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--accent-gold) !important; }
+        .nav-link { color: var(--text-muted) !important; font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; transition: color 0.2s; }
+        .nav-link:hover { color: var(--accent-gold) !important; }
+
+        .page-header { padding: 2.5rem 0 1.5rem; border-bottom: 1px solid var(--border); margin-bottom: 2rem; }
+        .page-title { font-family: 'Playfair Display', serif; font-size: 2rem; margin: 0; }
+        .page-title span { color: var(--accent-gold); }
+
+        /* ====== RAPPORT ITEMS ====== */
+        .rapport-list { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 2rem; }
+
+        .rapport-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 1rem 1.25rem;
+            text-decoration: none;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: border-color 0.18s, background 0.18s, transform 0.15s;
+        }
+        .rapport-item:hover { border-color: rgba(201,168,76,0.35); background: rgba(201,168,76,0.03); transform: translateX(3px); color: var(--text-primary); }
+
+        .rapport-letter {
+            width: 32px; height: 32px; border-radius: 8px;
+            background: rgba(201,168,76,0.1);
+            border: 1px solid rgba(201,168,76,0.2);
+            color: var(--accent-gold);
+            font-family: 'Playfair Display', serif;
+            font-size: 1rem;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .rapport-icon-wrap {
+            width: 38px; height: 38px; border-radius: 9px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.15rem; flex-shrink: 0;
+        }
+        .ri-gold   { background: rgba(201,168,76,0.1); color: var(--accent-gold); }
+        .ri-green  { background: rgba(45,206,137,0.1); color: var(--accent-green); }
+        .ri-blue   { background: rgba(94,114,228,0.1); color: var(--accent-blue); }
+        .ri-orange { background: rgba(251,99,64,0.1);  color: var(--accent-orange); }
+        .ri-red    { background: rgba(245,54,92,0.1);  color: var(--accent-red); }
+        .ri-muted  { background: rgba(139,143,168,0.1); color: var(--text-muted); }
+
+        .rapport-content { flex: 1; }
+        .rapport-title { font-weight: 500; font-size: 0.92rem; margin-bottom: 2px; }
+        .rapport-desc  { font-size: 0.78rem; color: var(--text-muted); }
+        .rapport-chevron { color: var(--text-muted); font-size: 0.8rem; transition: transform 0.15s, color 0.15s; }
+        .rapport-item:hover .rapport-chevron { transform: translateX(3px); color: var(--accent-gold); }
+
+        /* ====== ACTIONS RAPIDES ====== */
+        .action-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+        .action-head { background: var(--bg-surface); padding: 0.9rem 1.25rem; font-family: 'Playfair Display', serif; font-size: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+        .action-head i { color: var(--accent-gold); }
+        .action-body { padding: 1.1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+
+        .action-btn {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 0.65rem 1rem;
+            text-decoration: none;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            display: flex; align-items: center; gap: 0.6rem;
+            transition: border-color 0.15s, background 0.15s;
+        }
+        .action-btn i { width: 18px; text-align: center; }
+        .action-btn:hover { color: var(--text-primary); border-color: rgba(201,168,76,0.3); background: rgba(201,168,76,0.04); }
+        .action-btn .action-icon { color: var(--accent-gold); }
+
+        /* ====== INFO CARD ====== */
+        .info-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+        .info-head { background: var(--bg-surface); padding: 0.9rem 1.25rem; font-family: 'Playfair Display', serif; font-size: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+        .info-head i { color: var(--accent-blue); }
+        .info-body { padding: 1.25rem; }
+        .info-row { display: flex; justify-content: space-between; align-items: baseline; padding: 0.4rem 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 0.85rem; }
+        .info-row:last-child { border: none; }
+        .info-label { color: var(--text-muted); font-size: 0.8rem; }
+        .info-value { color: var(--text-primary); font-weight: 400; }
+
+        .badge-version { display: inline-block; background: rgba(201,168,76,0.1); color: var(--accent-gold); border: 1px solid rgba(201,168,76,0.2); padding: 3px 10px; border-radius: 20px; font-size: 0.73rem; margin-top: 0.75rem; }
+
+        .btn-gold { background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-gold-light) 100%); color: #0f1117; border: none; font-weight: 500; font-size: 0.85rem; padding: 0.5rem 1.1rem; border-radius: 8px; transition: opacity 0.2s, transform 0.15s; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-gold:hover { opacity: 0.9; transform: translateY(-1px); color: #0f1117; }
+        .btn-outline-gold { background: transparent; color: var(--accent-gold); border: 1px solid rgba(201,168,76,0.4); font-size: 0.85rem; padding: 0.5rem 1.1rem; border-radius: 8px; transition: all 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-outline-gold:hover { background: rgba(201,168,76,0.1); color: var(--accent-gold-light); }
+
+        .section-label { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 0.75rem; }
+        .page-footer { margin-top: 2.5rem; padding: 1.5rem 0; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/}"><i class="bi bi-journal-text me-2"></i>Gestion des Notes</a>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link" th:href="@{/}"><i class="bi bi-house me-1"></i>Accueil</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title">Menu des <span>Rapports</span></h1>
+        <p style="color:var(--text-muted);font-size:0.85rem;margin:0.3rem 0 0">Statistiques et analyses de la promotion</p>
+    </div>
+
+    <div class="row g-4">
+        <!-- Colonne principale : rapports -->
+        <div class="col-lg-8">
+            <p class="section-label">Rapports disponibles</p>
+            <div class="rapport-list">
+
+                <a th:href="@{/rapports/merite}" class="rapport-item">
+                    <div class="rapport-letter">a</div>
+                    <div class="rapport-icon-wrap ri-gold"><i class="bi bi-trophy-fill"></i></div>
+                    <div class="rapport-content">
+                        <div class="rapport-title">Résultats par ordre de mérite</div>
+                        <div class="rapport-desc">Nom, matricule et moyenne — classement complet</div>
+                    </div>
+                    <i class="bi bi-chevron-right rapport-chevron"></i>
+                </a>
+
+                <a th:href="@{/rapports/premier-dernier}" class="rapport-item">
+                    <div class="rapport-letter">b</div>
+                    <div class="rapport-icon-wrap ri-green"><i class="bi bi-1-circle-fill"></i></div>
+                    <div class="rapport-content">
+                        <div class="rapport-title">Premier et dernier de la classe</div>
+                        <div class="rapport-desc">Profil comparatif des deux extrêmes</div>
+                    </div>
+                    <i class="bi bi-chevron-right rapport-chevron"></i>
+                </a>
+
+                <a th:href="@{/rapports/admis}" class="rapport-item">
+                    <div class="rapport-letter">c</div>
+                    <div class="rapport-icon-wrap ri-blue"><i class="bi bi-check-circle-fill"></i></div>
+                    <div class="rapport-content">
+                        <div class="rapport-title">Étudiants admis</div>
+                        <div class="rapport-desc">Liste des étudiants avec moyenne ≥ 10/20</div>
+                    </div>
+                    <i class="bi bi-chevron-right rapport-chevron"></i>
+                </a>
+
+                <a th:href="@{/rapports/moyenne-classe}" class="rapport-item">
+                    <div class="rapport-letter">d</div>
+                    <div class="rapport-icon-wrap ri-orange"><i class="bi bi-calculator-fill"></i></div>
+                    <div class="rapport-content">
+                        <div class="rapport-title">Moyenne de la classe</div>
+                        <div class="rapport-desc">Calcul et analyse de la moyenne générale</div>
+                    </div>
+                    <i class="bi bi-chevron-right rapport-chevron"></i>
+                </a>
+
+                <a th:href="@{/rapports/au-dessus-moyenne}" class="rapport-item">
+                    <div class="rapport-letter">e</div>
+                    <div class="rapport-icon-wrap ri-red"><i class="bi bi-arrow-up-circle-fill"></i></div>
+                    <div class="rapport-content">
+                        <div class="rapport-title">Au-dessus de la moyenne de classe</div>
+                        <div class="rapport-desc">Étudiants avec moyenne ≥ moyenne de la promotion</div>
+                    </div>
+                    <i class="bi bi-chevron-right rapport-chevron"></i>
+                </a>
+
+                <a th:href="@{/rapports/statistiques}" class="rapport-item">
+                    <div class="rapport-letter">f</div>
+                    <div class="rapport-icon-wrap ri-muted"><i class="bi bi-graph-up-arrow"></i></div>
+                    <div class="rapport-content">
+                        <div class="rapport-title">Statistiques complètes</div>
+                        <div class="rapport-desc">Tableau de bord complet de la promotion</div>
+                    </div>
+                    <i class="bi bi-chevron-right rapport-chevron"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Colonne latérale -->
+        <div class="col-lg-4 d-flex flex-column gap-4">
+
+            <!-- Actions rapides -->
+            <div class="action-card">
+                <div class="action-head"><i class="bi bi-lightning-fill"></i> Actions rapides</div>
+                <div class="action-body">
+                    <a th:href="@{/etudiants/nouveau}" class="action-btn">
+                        <i class="bi bi-person-plus action-icon"></i> Ajouter un étudiant
+                    </a>
+<!--                    <a th:href="@{/etudiants/saisie-multiple}" class="action-btn">-->
+<!--                        <i class="bi bi-people-fill action-icon"></i> Saisie multiple-->
+<!--                    </a>-->
+                    <a th:href="@{/matieres/nouvelle}" class="action-btn">
+                        <i class="bi bi-bookmark-plus action-icon"></i> Ajouter une matière
+                    </a>
+                    <a th:href="@{/notes/nouvelle}" class="action-btn">
+                        <i class="bi bi-pencil-square action-icon"></i> Saisir une note
+                    </a>
+                    <a th:href="@{/notes/saisie-par-matiere}" class="action-btn">
+                        <i class="bi bi-table action-icon"></i> Saisie par matière
+                    </a>
+                </div>
+            </div>
+
+            <!-- Infos -->
+<!--            <div class="info-card">-->
+<!--                <div class="info-head"><i class="bi bi-info-circle"></i> Informations</div>-->
+<!--                <div class="info-body">-->
+<!--                    <div class="info-row">-->
+<!--                        <span class="info-label">Module</span>-->
+<!--                        <span class="info-value">INF 463 / 467</span>-->
+<!--                    </div>-->
+<!--                    <div class="info-row">-->
+<!--                        <span class="info-label">Date</span>-->
+<!--                        <span class="info-value">27 Novembre 2025</span>-->
+<!--                    </div>-->
+<!--                    <div class="info-row">-->
+<!--                        <span class="info-label">Objectif</span>-->
+<!--                        <span class="info-value">Gestion des notes</span>-->
+<!--                    </div>-->
+<!--                    <div class="info-row">-->
+<!--                        <span class="info-label">Auteur</span>-->
+<!--                        <span class="info-value">Sam's Cloud</span>-->
+<!--                    </div>-->
+<!--                    <div>-->
+<!--                        <span class="badge-version"><i class="bi bi-check2-circle me-1"></i>v1.0 — Stable</span>-->
+<!--                    </div>-->
+<!--                </div>-->
+<!--            </div>-->
+        </div>
+    </div>
+
+    <div class="page-footer">
+        <a th:href="@{/}" class="btn-outline-gold"><i class="bi bi-house"></i> Accueil</a>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

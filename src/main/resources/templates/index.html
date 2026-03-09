@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle}">Gestion des Notes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0f1117; --bg-card: #1a1d27; --bg-surface: #22263a;
+            --accent-gold: #c9a84c; --accent-gold-light: #e8c97a;
+            --accent-green: #2dce89; --accent-red: #f5365c;
+            --accent-blue: #5e72e4; --accent-orange: #fb6340;
+            --text-primary: #e8e6e1; --text-muted: #8b8fa8;
+            --border: rgba(201,168,76,0.15);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 300;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Background decoration */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -200px; right: -200px;
+            width: 600px; height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(201,168,76,0.04) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -200px; left: -200px;
+            width: 500px; height: 500px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(94,114,228,0.04) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .wrapper { width: 100%; max-width: 860px; position: relative; z-index: 1; }
+
+        /* Hero header */
+        .hero { text-align: center; margin-bottom: 3rem; }
+        .hero-icon {
+            width: 80px; height: 80px; border-radius: 20px;
+            background: rgba(201,168,76,0.1);
+            border: 1px solid rgba(201,168,76,0.25);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2rem; color: var(--accent-gold);
+            margin: 0 auto 1.5rem;
+        }
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.8rem;
+            color: var(--text-primary);
+            line-height: 1.15;
+            margin-bottom: 0.75rem;
+        }
+        .hero-title span { color: var(--accent-gold); }
+        .hero-sub { color: var(--text-muted); font-size: 1rem; }
+
+        /* Divider */
+        .gold-line { width: 60px; height: 2px; background: linear-gradient(90deg, transparent, var(--accent-gold), transparent); margin: 1.5rem auto; }
+
+        /* Module cards */
+        .module-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; margin-bottom: 1.5rem; }
+        @media (max-width: 576px) { .module-grid { grid-template-columns: 1fr; } }
+
+        .module-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.75rem 1.5rem;
+            text-decoration: none;
+            color: var(--text-primary);
+            transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .module-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 2px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .module-card:hover { transform: translateY(-3px); color: var(--text-primary); }
+        .module-card:hover::before { opacity: 1; }
+
+        .module-card.green:hover { border-color: rgba(45,206,137,0.4); box-shadow: 0 8px 24px rgba(45,206,137,0.08); }
+        .module-card.green::before { background: var(--accent-green); }
+        .module-card.gold:hover  { border-color: rgba(201,168,76,0.4); box-shadow: 0 8px 24px rgba(201,168,76,0.08); }
+        .module-card.gold::before  { background: var(--accent-gold); }
+        .module-card.blue:hover  { border-color: rgba(94,114,228,0.4); box-shadow: 0 8px 24px rgba(94,114,228,0.08); }
+        .module-card.blue::before  { background: var(--accent-blue); }
+        .module-card.red:hover   { border-color: rgba(245,54,92,0.4);  box-shadow: 0 8px 24px rgba(245,54,92,0.08); }
+        .module-card.red::before   { background: var(--accent-red); }
+
+        .module-icon { width: 52px; height: 52px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+        .module-icon.green { background: rgba(45,206,137,0.12); color: var(--accent-green); }
+        .module-icon.gold  { background: rgba(201,168,76,0.12); color: var(--accent-gold); }
+        .module-icon.blue  { background: rgba(94,114,228,0.12); color: var(--accent-blue); }
+        .module-icon.red   { background: rgba(245,54,92,0.12);  color: var(--accent-red); }
+
+        .module-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; }
+        .module-desc  { font-size: 0.83rem; color: var(--text-muted); line-height: 1.5; }
+        .module-arrow { position: absolute; bottom: 1.25rem; right: 1.25rem; color: var(--text-muted); font-size: 0.9rem; transition: transform 0.2s, color 0.2s; }
+        .module-card:hover .module-arrow { transform: translateX(3px); color: var(--accent-gold); }
+
+        /* CTA principal */
+        .cta-card {
+            background: linear-gradient(135deg, rgba(201,168,76,0.1) 0%, rgba(201,168,76,0.04) 100%);
+            border: 1px solid rgba(201,168,76,0.25);
+            border-radius: 14px;
+            padding: 1.5rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .cta-text { font-family: 'Playfair Display', serif; font-size: 1.15rem; }
+        .cta-sub  { font-size: 0.83rem; color: var(--text-muted); margin-top: 3px; }
+
+        .btn-gold { background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-gold-light) 100%); color: #0f1117; border: none; font-weight: 500; font-size: 0.9rem; padding: 0.6rem 1.4rem; border-radius: 9px; transition: opacity 0.2s, transform 0.15s; text-decoration: none; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+        .btn-gold:hover { opacity: 0.9; transform: translateY(-1px); color: #0f1117; }
+
+        .footer-note { text-align: center; color: var(--text-muted); font-size: 0.75rem; margin-top: 2rem; letter-spacing: 0.05em; }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+
+    <!-- Hero -->
+    <div class="hero">
+        <div class="hero-icon"><i class="bi bi-mortarboard-fill"></i></div>
+        <h1 class="hero-title">Système de <span>Gestion</span><br>des Notes</h1>
+        <p class="hero-sub">Bienvenue dans l'application universitaire de gestion académique</p>
+        <div class="gold-line"></div>
+    </div>
+
+    <!-- Modules -->
+    <div class="module-grid">
+        <a th:href="@{/etudiants}" class="module-card green">
+            <div class="module-icon green"><i class="bi bi-people-fill"></i></div>
+            <div>
+                <div class="module-title">Étudiants</div>
+                <div class="module-desc">Ajouter, modifier et supprimer des étudiants de la promotion</div>
+            </div>
+            <i class="bi bi-arrow-right module-arrow"></i>
+        </a>
+
+        <a th:href="@{/matieres}" class="module-card gold">
+            <div class="module-icon gold"><i class="bi bi-book-fill"></i></div>
+            <div>
+                <div class="module-title">Matières</div>
+                <div class="module-desc">Gérer les matières, codes et leurs coefficients de pondération</div>
+            </div>
+            <i class="bi bi-arrow-right module-arrow"></i>
+        </a>
+
+        <a th:href="@{/notes}" class="module-card blue">
+            <div class="module-icon blue"><i class="bi bi-clipboard-data-fill"></i></div>
+            <div>
+                <div class="module-title">Notes</div>
+                <div class="module-desc">Saisir et consulter les notes des étudiants par matière</div>
+            </div>
+            <i class="bi bi-arrow-right module-arrow"></i>
+        </a>
+
+        <a th:href="@{/menu}" class="module-card red">
+            <div class="module-icon red"><i class="bi bi-bar-chart-fill"></i></div>
+            <div>
+                <div class="module-title">Rapports &amp; Statistiques</div>
+                <div class="module-desc">Classements, moyennes, admis et analyses de la promotion</div>
+            </div>
+            <i class="bi bi-arrow-right module-arrow"></i>
+        </a>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta-card">
+        <div>
+            <div class="cta-text">Accéder au Menu Principal</div>
+            <div class="cta-sub">Rapports, classements et toutes les fonctionnalités</div>
+        </div>
+        <a th:href="@{/menu}" class="btn-gold">
+            <i class="bi bi-grid-3x3-gap-fill"></i> Menu Principal
+        </a>
+    </div>
+
+<!--    <p class="footer-note">Gestion des Notes v1.0 &mdash; Sam's Cloud</p>-->
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

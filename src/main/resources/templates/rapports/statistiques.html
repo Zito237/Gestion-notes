@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle}">Statistiques Complètes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0f1117; --bg-card: #1a1d27; --bg-surface: #22263a;
+            --accent-gold: #c9a84c; --accent-gold-light: #e8c97a;
+            --accent-green: #2dce89; --accent-red: #f5365c;
+            --accent-blue: #5e72e4; --accent-orange: #fb6340;
+            --text-primary: #e8e6e1; --text-muted: #8b8fa8;
+            --border: rgba(201,168,76,0.15);
+        }
+        * { box-sizing: border-box; }
+        body { background-color: var(--bg-main); color: var(--text-primary); font-family: 'DM Sans', sans-serif; font-weight: 300; min-height: 100vh; }
+        .navbar { background: linear-gradient(90deg, #0f1117 0%, #1a1d27 100%) !important; border-bottom: 1px solid var(--border); padding: 1rem 0; }
+        .navbar-brand { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--accent-gold) !important; }
+        .nav-link { color: var(--text-muted) !important; font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; transition: color 0.2s; }
+        .nav-link:hover { color: var(--accent-gold) !important; }
+        .page-header { padding: 2.5rem 0 1.5rem; border-bottom: 1px solid var(--border); margin-bottom: 2rem; }
+        .page-title { font-family: 'Playfair Display', serif; font-size: 2rem; margin: 0; }
+        .page-title span { color: var(--accent-gold); }
+
+        /* Moyenne hero */
+        .hero-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 3rem 2rem; text-align: center; margin-bottom: 1.5rem; position: relative; overflow: hidden; }
+        .hero-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, transparent, var(--accent-gold), transparent); }
+        .hero-score { font-family: 'Playfair Display', serif; font-size: 5rem; line-height: 1; }
+        .hero-score.ok   { color: var(--accent-green); }
+        .hero-score.fail { color: var(--accent-red); }
+        .hero-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 18px; border-radius: 20px; font-size: 0.87rem; margin-top: 1rem; }
+        .hero-ok   { background: rgba(45,206,137,0.1); color: var(--accent-green); border: 1px solid rgba(45,206,137,0.25); }
+        .hero-fail { background: rgba(245,54,92,0.1);  color: var(--accent-red);   border: 1px solid rgba(245,54,92,0.25); }
+
+        /* Stats grid */
+        .stat-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 1.5rem; display: flex; align-items: center; gap: 1rem; transition: border-color 0.2s, transform 0.15s; }
+        .stat-card:hover { border-color: var(--accent-gold); transform: translateY(-2px); }
+        .stat-icon { width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+        .stat-icon.blue   { background: rgba(94,114,228,0.12); color: var(--accent-blue); }
+        .stat-icon.green  { background: rgba(45,206,137,0.12); color: var(--accent-green); }
+        .stat-icon.red    { background: rgba(245,54,92,0.12);  color: var(--accent-red); }
+        .stat-icon.gold   { background: rgba(201,168,76,0.12); color: var(--accent-gold); }
+        .stat-value { font-family: 'Playfair Display', serif; font-size: 1.8rem; line-height: 1; }
+        .stat-label { font-size: 0.72rem; color: var(--text-muted); letter-spacing: 0.1em; text-transform: uppercase; margin-top: 3px; }
+
+        /* Section card */
+        .section-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 1.5rem; }
+        .section-head { background: var(--bg-surface); padding: 0.9rem 1.25rem; font-family: 'Playfair Display', serif; font-size: 1rem; display: flex; align-items: center; justify-content: space-between; }
+        .section-head i { color: var(--accent-gold); margin-right: 0.5rem; }
+        .section-body { padding: 1.25rem; }
+
+        /* Premier / Dernier mini */
+        .extreme-card { border-radius: 10px; padding: 1.25rem; }
+        .extreme-card.green { background: rgba(45,206,137,0.06); border: 1px solid rgba(45,206,137,0.15); }
+        .extreme-card.red   { background: rgba(245,54,92,0.06);  border: 1px solid rgba(245,54,92,0.15); }
+        .extreme-score { font-family: 'Playfair Display', serif; font-size: 2rem; }
+
+        /* Étudiants au-dessus mini cards */
+        .perf-card { background: var(--bg-surface); border-radius: 10px; padding: 1rem; }
+        .perf-score-badge { font-family: 'Playfair Display', serif; font-size: 1.1rem; padding: 3px 10px; border-radius: 20px; }
+        .perf-score-tb  { background: rgba(201,168,76,0.12); color: var(--accent-gold); border: 1px solid rgba(201,168,76,0.25); }
+        .perf-score-b   { background: rgba(94,114,228,0.12); color: var(--accent-blue); border: 1px solid rgba(94,114,228,0.25); }
+        .perf-score-ok  { background: rgba(45,206,137,0.12); color: var(--accent-green); border: 1px solid rgba(45,206,137,0.25); }
+
+        .progress-track { background: rgba(255,255,255,0.06); border-radius: 4px; height: 5px; margin-top: 0.5rem; overflow: hidden; }
+        .progress-fill  { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--accent-gold), var(--accent-gold-light)); }
+
+        /* Répartition */
+        .mention-tile { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; text-align: center; }
+        .mention-emoji { font-size: 2rem; margin-bottom: 0.5rem; }
+        .mention-count { font-family: 'Playfair Display', serif; font-size: 2.2rem; }
+        .mention-label { font-size: 0.73rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 3px; }
+
+        /* Analyse */
+        .point-item { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.4rem 0; font-size: 0.87rem; color: var(--text-muted); }
+        .point-item i { margin-top: 2px; flex-shrink: 0; }
+
+        .btn-gold { background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-gold-light) 100%); color: #0f1117; border: none; font-weight: 500; font-size: 0.85rem; padding: 0.5rem 1.1rem; border-radius: 8px; transition: opacity 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+        .btn-gold:hover { opacity: 0.9; color: #0f1117; }
+        .btn-outline-gold { background: transparent; color: var(--accent-gold); border: 1px solid rgba(201,168,76,0.4); font-size: 0.85rem; padding: 0.5rem 1.1rem; border-radius: 8px; transition: all 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-outline-gold:hover { background: rgba(201,168,76,0.1); color: var(--accent-gold-light); }
+        .btn-outline-muted { background: transparent; color: var(--text-muted); border: 1px solid var(--border); font-size: 0.85rem; padding: 0.5rem 1.1rem; border-radius: 8px; transition: all 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-outline-muted:hover { color: var(--text-primary); }
+        .page-footer { margin-top: 2.5rem; padding: 1.5rem 0; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/}"><i class="bi bi-journal-text me-2"></i>Gestion des Notes</a>
+        <div class="navbar-nav ms-auto d-flex flex-row gap-3">
+            <a class="nav-link" th:href="@{/}"><i class="bi bi-house me-1"></i>Accueil</a>
+            <a class="nav-link" th:href="@{/menu}"><i class="bi bi-grid me-1"></i>Menu</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title">Statistiques <span>Complètes</span></h1>
+    </div>
+
+    <!-- Hero moyenne générale -->
+    <div class="hero-card">
+        <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.12em;margin-bottom:0.5rem">Moyenne générale de la classe</div>
+        <div th:class="${stats.moyenneClasse >= 10 ? 'hero-score ok' : 'hero-score fail'}"
+             th:text="${#numbers.formatDecimal(stats.moyenneClasse, 1, 2)}">12.50</div>
+        <div style="color:var(--text-muted);font-size:1.2rem">/20</div>
+        <div>
+            <span class="hero-badge hero-ok"   th:if="${stats.moyenneClasse >= 10}"><i class="bi bi-check-circle-fill"></i> Classe admise</span>
+            <span class="hero-badge hero-fail" th:if="${stats.moyenneClasse < 10}"><i class="bi bi-x-circle-fill"></i> Classe non admise</span>
+        </div>
+    </div>
+
+    <!-- Stats principales -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon blue"><i class="bi bi-people"></i></div>
+                <div><div class="stat-value" th:text="${stats.nombreEtudiants}">0</div><div class="stat-label">Effectif</div></div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon green"><i class="bi bi-check-circle"></i></div>
+                <div>
+                    <div class="stat-value" th:text="${stats.nombreAdmis}">0</div>
+                    <div class="stat-label">Admis (<span th:text="${stats.nombreEtudiants > 0 ? #numbers.formatDecimal((stats.nombreAdmis * 100) / stats.nombreEtudiants, 1, 0) + '%' : '—'}">0%</span>)</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon red"><i class="bi bi-x-circle"></i></div>
+                <div>
+                    <div class="stat-value" th:text="${stats.nombreEtudiants - stats.nombreAdmis}">0</div>
+                    <div class="stat-label">Non admis</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon gold"><i class="bi bi-percent"></i></div>
+                <div><div class="stat-value" th:text="${#numbers.formatDecimal(stats.tauxReussite, 1, 1) + '%'}">0%</div><div class="stat-label">Taux réussite</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Premier & Dernier -->
+    <div class="section-card">
+        <div class="section-head"><span><i class="bi bi-trophy"></i> Extremes de la classe</span></div>
+        <div class="section-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="extreme-card green">
+                        <div style="font-size:0.75rem;color:var(--accent-green);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.5rem">🏆 Premier</div>
+                        <div th:if="${stats.premier != null}">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="extreme-score" style="color:var(--accent-green)" th:text="${#numbers.formatDecimal(stats.premier.moyenne, 1, 2)}">18.5</div>
+                                <div>
+                                    <div style="font-weight:500" th:text="${stats.premier.nom + ' ' + stats.premier.prenom}">Jean D.</div>
+                                    <div style="font-size:0.78rem;color:var(--text-muted)" th:text="${stats.premier.matricule}">ETU001</div>
+                                </div>
+                            </div>
+                            <div class="mt-2" style="font-size:0.8rem;color:var(--text-muted)">
+                                Écart avec classe :
+                                <span style="color:var(--accent-green)" th:text="${'+' + #numbers.formatDecimal(stats.premier.moyenne - stats.moyenneClasse, 1, 2)}">+6.0</span>
+                            </div>
+                        </div>
+                        <div th:if="${stats.premier == null}" style="color:var(--text-muted)">Non défini</div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="extreme-card red">
+                        <div style="font-size:0.75rem;color:var(--accent-red);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.5rem">⬇️ Dernier</div>
+                        <div th:if="${stats.dernier != null}">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="extreme-score" style="color:var(--accent-red)" th:text="${#numbers.formatDecimal(stats.dernier.moyenne, 1, 2)}">8.5</div>
+                                <div>
+                                    <div style="font-weight:500" th:text="${stats.dernier.nom + ' ' + stats.dernier.prenom}">Marie D.</div>
+                                    <div style="font-size:0.78rem;color:var(--text-muted)" th:text="${stats.dernier.matricule}">ETU025</div>
+                                </div>
+                            </div>
+                            <div class="mt-2" style="font-size:0.8rem;color:var(--text-muted)">
+                                Écart avec classe :
+                                <span style="color:var(--accent-red)" th:text="${'-' + #numbers.formatDecimal(stats.moyenneClasse - stats.dernier.moyenne, 1, 2)}">-4.0</span>
+                            </div>
+                        </div>
+                        <div th:if="${stats.dernier == null}" style="color:var(--text-muted)">Non défini</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Étudiants au-dessus de la moyenne -->
+    <div class="section-card">
+        <div class="section-head">
+            <span><i class="bi bi-arrow-up-circle"></i> Au-dessus de la moyenne</span>
+            <span style="background:rgba(94,114,228,0.1);color:var(--accent-blue);border:1px solid rgba(94,114,228,0.2);padding:2px 10px;border-radius:12px;font-size:0.78rem"
+                  th:text="${stats.etudiantsAuDessusMoyenne.size()} + ' étudiant(s)'">0</span>
+        </div>
+        <div class="section-body">
+            <div th:if="${#lists.isEmpty(stats.etudiantsAuDessusMoyenne)}" style="text-align:center;color:var(--text-muted);padding:1rem">
+                Aucun étudiant au-dessus de la moyenne
+            </div>
+            <div class="row g-2" th:unless="${#lists.isEmpty(stats.etudiantsAuDessusMoyenne)}">
+                <div class="col-md-4 col-sm-6" th:each="etudiant : ${stats.etudiantsAuDessusMoyenne}">
+                    <div class="perf-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div style="font-weight:500;font-size:0.9rem" th:text="${etudiant.nom + ' ' + etudiant.prenom}">Jean D.</div>
+                                <div style="font-size:0.75rem;color:var(--text-muted)" th:text="${etudiant.matricule}">ETU001</div>
+                            </div>
+                            <span th:class="${etudiant.moyenne >= 15 ? 'perf-score-badge perf-score-tb' : (etudiant.moyenne >= 12 ? 'perf-score-badge perf-score-b' : 'perf-score-badge perf-score-ok')}"
+                                  th:text="${#numbers.formatDecimal(etudiant.moyenne, 1, 2)}">15.5</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill" th:style="'width:' + ${etudiant.moyenne * 5} + '%'"></div>
+                        </div>
+                        <div style="font-size:0.75rem;color:var(--text-muted);margin-top:0.4rem">
+                            +<span th:text="${#numbers.formatDecimal(etudiant.moyenne - stats.moyenneClasse, 1, 2)}">2.5</span> pts
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Répartition par mention -->
+    <!-- NOTE: utilise etudiants.?[moyenne >= ...] au lieu de calculerMoyenneGenerale() -->
+    <p style="font-family:'Playfair Display',serif;font-size:1rem;margin-bottom:1rem;display:flex;align-items:center;gap:0.5rem">
+        <i class="bi bi-award" style="color:var(--accent-gold)"></i> Répartition par mention
+    </p>
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="mention-tile">
+                <div class="mention-emoji">🏆</div>
+                <div class="mention-count" style="color:var(--accent-gold)" th:text="${#lists.size(etudiants.?[moyenne >= 15])}">0</div>
+                <div class="mention-label">Très Bien ≥15</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="mention-tile">
+                <div class="mention-emoji">🎖️</div>
+                <div class="mention-count" style="color:var(--accent-blue)" th:text="${#lists.size(etudiants.?[moyenne >= 12 and moyenne < 15])}">0</div>
+                <div class="mention-label">Bien 12–14.9</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="mention-tile">
+                <div class="mention-emoji">✅</div>
+                <div class="mention-count" style="color:var(--accent-green)" th:text="${#lists.size(etudiants.?[moyenne >= 10 and moyenne < 12])}">0</div>
+                <div class="mention-label">Assez Bien 10–11.9</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="mention-tile">
+                <div class="mention-emoji">❌</div>
+                <div class="mention-count" style="color:var(--accent-red)" th:text="${#lists.size(etudiants.?[moyenne < 10])}">0</div>
+                <div class="mention-label">Non admis &lt;10</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analyse -->
+    <div class="section-card">
+        <div class="section-head"><span><i class="bi bi-speedometer2"></i> Analyse de la classe</span></div>
+        <div class="section-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p style="font-size:0.78rem;color:var(--accent-green);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.75rem">Points forts</p>
+                    <div class="point-item" th:if="${stats.moyenneClasse >= 10}"><i class="bi bi-check-circle-fill" style="color:var(--accent-green)"></i> Moyenne de classe satisfaisante (≥10)</div>
+                    <div class="point-item" th:if="${stats.tauxReussite >= 70}"><i class="bi bi-check-circle-fill" style="color:var(--accent-green)"></i> Taux de réussite élevé (≥70%)</div>
+                    <div class="point-item" th:if="${not #lists.isEmpty(etudiants) and #lists.size(etudiants.?[moyenne >= 15]) > 0}"><i class="bi bi-check-circle-fill" style="color:var(--accent-green)"></i> Présence d'élèves excellents</div>
+                    <div class="point-item" th:if="${stats.etudiantsAuDessusMoyenne.size() > stats.nombreEtudiants / 2}"><i class="bi bi-check-circle-fill" style="color:var(--accent-green)"></i> Plus de la moitié au-dessus de la moyenne</div>
+                </div>
+                <div class="col-md-6">
+                    <p style="font-size:0.78rem;color:var(--accent-gold);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.75rem">Points d'amélioration</p>
+                    <div class="point-item" th:if="${stats.moyenneClasse < 10}"><i class="bi bi-exclamation-triangle" style="color:var(--accent-gold)"></i> Moyenne de classe insuffisante</div>
+                    <div class="point-item" th:if="${stats.tauxReussite < 50}"><i class="bi bi-exclamation-triangle" style="color:var(--accent-gold)"></i> Taux de réussite préoccupant (&lt;50%)</div>
+                    <div class="point-item" th:if="${not #lists.isEmpty(etudiants) and #lists.size(etudiants.?[moyenne < 8]) > 0}"><i class="bi bi-exclamation-triangle" style="color:var(--accent-gold)"></i> Élèves en grande difficulté</div>
+                    <div class="point-item" th:if="${stats.premier != null and stats.dernier != null and (stats.premier.moyenne - stats.dernier.moyenne) > 10}"><i class="bi bi-exclamation-triangle" style="color:var(--accent-gold)"></i> Fort écart entre premier et dernier (&gt;10 pts)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="page-footer">
+        <a th:href="@{/menu}" class="btn-outline-muted"><i class="bi bi-arrow-left"></i> Menu</a>
+        <div class="d-flex gap-2">
+            <button onclick="window.print()" class="btn-outline-gold"><i class="bi bi-printer"></i> Imprimer</button>
+            <a th:href="@{/rapports/merite}" class="btn-gold"><i class="bi bi-trophy"></i> Voir le classement</a>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

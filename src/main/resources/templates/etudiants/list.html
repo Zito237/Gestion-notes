@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle}">Liste des Étudiants</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0f1117;
+            --bg-card: #1a1d27;
+            --bg-surface: #22263a;
+            --accent-gold: #c9a84c;
+            --accent-gold-light: #e8c97a;
+            --accent-green: #2dce89;
+            --accent-red: #f5365c;
+            --accent-orange: #fb6340;
+            --text-primary: #e8e6e1;
+            --text-muted: #8b8fa8;
+            --border: rgba(201,168,76,0.15);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 300;
+            min-height: 100vh;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            background: linear-gradient(90deg, #0f1117 0%, #1a1d27 100%) !important;
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 0;
+        }
+        .navbar-brand {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            color: var(--accent-gold) !important;
+            letter-spacing: 0.02em;
+        }
+        .navbar-brand i { margin-right: 8px; }
+        .nav-link {
+            color: var(--text-muted) !important;
+            font-size: 0.85rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            transition: color 0.2s;
+        }
+        .nav-link:hover { color: var(--accent-gold) !important; }
+
+        /* HEADER */
+        .page-header {
+            padding: 2.5rem 0 1.5rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 2rem;
+        }
+        .page-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--text-primary);
+            margin: 0;
+        }
+        .page-title span {
+            color: var(--accent-gold);
+        }
+
+        /* STAT CARDS */
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: border-color 0.2s, transform 0.2s;
+        }
+        .stat-card:hover {
+            border-color: var(--accent-gold);
+            transform: translateY(-2px);
+        }
+        .stat-icon {
+            width: 48px; height: 48px;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem;
+        }
+        .stat-icon.total   { background: rgba(201,168,76,0.12); color: var(--accent-gold); }
+        .stat-icon.admis   { background: rgba(45,206,137,0.12); color: var(--accent-green); }
+        .stat-icon.refuse  { background: rgba(245,54,92,0.12);  color: var(--accent-red); }
+        .stat-icon.warning { background: rgba(251,99,64,0.12);  color: var(--accent-orange); }
+        .stat-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            line-height: 1;
+            color: var(--text-primary);
+        }
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        /* SEARCH + ACTIONS */
+        .toolbar {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .search-input {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            padding: 0.5rem 1rem 0.5rem 2.5rem;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.9rem;
+            flex: 1;
+            min-width: 200px;
+        }
+        .search-input::placeholder { color: var(--text-muted); }
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-gold);
+            background: var(--bg-surface);
+            box-shadow: 0 0 0 3px rgba(201,168,76,0.1);
+        }
+        .search-wrapper { position: relative; flex: 1; }
+        .search-wrapper i {
+            position: absolute;
+            left: 0.8rem; top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* TABLE */
+        .table-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .table {
+            margin: 0;
+            color: var(--text-primary);
+        }
+        .table thead th {
+            background: var(--bg-surface);
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            font-weight: 500;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            border: none;
+            padding: 0.9rem 1.2rem;
+        }
+        .table tbody tr {
+            border-top: 1px solid rgba(255,255,255,0.04);
+            transition: background 0.15s;
+        }
+        .table tbody tr:hover { background: rgba(201,168,76,0.04); }
+        .table tbody td {
+            padding: 0.95rem 1.2rem;
+            vertical-align: middle;
+            border: none;
+            font-size: 0.9rem;
+        }
+        .matricule-badge {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.8rem;
+            background: rgba(201,168,76,0.1);
+            color: var(--accent-gold);
+            border: 1px solid rgba(201,168,76,0.25);
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-weight: 500;
+        }
+
+        /* BADGES */
+        .badge-note {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .badge-note.success { background: rgba(45,206,137,0.12); color: var(--accent-green); border: 1px solid rgba(45,206,137,0.25); }
+        .badge-note.danger  { background: rgba(245,54,92,0.12);  color: var(--accent-red);   border: 1px solid rgba(245,54,92,0.25); }
+        .badge-status { padding: 4px 10px; border-radius: 20px; font-size: 0.78rem; }
+        .badge-status.admis   { background: rgba(45,206,137,0.12); color: var(--accent-green); border: 1px solid rgba(45,206,137,0.2); }
+        .badge-status.refuse  { background: rgba(245,54,92,0.12);  color: var(--accent-red);   border: 1px solid rgba(245,54,92,0.2); }
+        .badge-status.pending { background: rgba(251,99,64,0.12);  color: var(--accent-orange);border: 1px solid rgba(251,99,64,0.2); }
+
+        /* ACTION BUTTONS */
+        .action-btn {
+            width: 30px; height: 30px;
+            border-radius: 7px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-muted);
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 0.8rem;
+            transition: all 0.15s;
+            text-decoration: none;
+        }
+        .action-btn:hover { color: var(--text-primary); border-color: var(--accent-gold); background: rgba(201,168,76,0.08); }
+        .action-btn.danger:hover { color: var(--accent-red); border-color: var(--accent-red); background: rgba(245,54,92,0.08); }
+
+        /* BTN CUSTOM */
+        .btn-gold {
+            background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-gold-light) 100%);
+            color: #0f1117;
+            border: none;
+            font-weight: 500;
+            font-size: 0.85rem;
+            padding: 0.5rem 1.1rem;
+            border-radius: 8px;
+            transition: opacity 0.2s, transform 0.15s;
+        }
+        .btn-gold:hover { opacity: 0.9; transform: translateY(-1px); color: #0f1117; }
+        .btn-outline-gold {
+            background: transparent;
+            color: var(--accent-gold);
+            border: 1px solid rgba(201,168,76,0.4);
+            font-size: 0.85rem;
+            padding: 0.5rem 1.1rem;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .btn-outline-gold:hover { background: rgba(201,168,76,0.1); color: var(--accent-gold-light); border-color: var(--accent-gold); }
+
+        /* EMPTY STATE */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-muted);
+        }
+        .empty-state i { font-size: 3rem; margin-bottom: 1rem; opacity: 0.3; }
+
+        /* ALERT SUCCESS */
+        .alert-success-custom {
+            background: rgba(45,206,137,0.08);
+            border: 1px solid rgba(45,206,137,0.25);
+            color: var(--accent-green);
+            border-radius: 10px;
+            padding: 0.8rem 1.2rem;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* FOOTER */
+        .page-footer {
+            margin-top: 2.5rem;
+            padding: 1.5rem 0;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/}">
+            <i class="bi bi-journal-text"></i> Gestion des Notes
+        </a>
+        <div class="navbar-nav ms-auto d-flex flex-row gap-3">
+            <a class="nav-link" th:href="@{/}"><i class="bi bi-house me-1"></i>Accueil</a>
+            <a class="nav-link" th:href="@{/menu}"><i class="bi bi-grid me-1"></i>Menu</a>
+        </div>
+    </div>
+</nav>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+
+<div class="container">
+    <div class="page-header d-flex justify-content-between align-items-center">
+        <h1 class="page-title">Liste des <span>Étudiants</span></h1>
+        <a th:href="@{/etudiants/nouveau}" class="btn-gold">
+            <i class="bi bi-person-plus me-1"></i> Nouvel étudiant
+        </a>
+    </div>
+
+    <!-- Alerte succès -->
+    <div th:if="${param.success}" class="alert-success-custom">
+        <i class="bi bi-check-circle-fill me-2"></i> Opération effectuée avec succès !
+    </div>
+
+    <!-- Statistiques -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon total"><i class="bi bi-people"></i></div>
+                <div>
+                    <div class="stat-value" th:text="${etudiants.size()}">0</div>
+                    <div class="stat-label">Total</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon admis"><i class="bi bi-check-circle"></i></div>
+                <div>
+                    <!--
+                        ⚠️ IMPORTANT : ces filtres Thymeleaf appellent estAdmis() sur l'entité.
+                        Pour éviter cela, passez une Map<Long, Boolean> depuis le contrôleur :
+                        model.addAttribute("admisMap", etudiantService.getAdmisMap())
+                        puis filtrez avec etudiants.?[admisMap[id] == true]
+                        En attendant, la valeur est affichée depuis le contrôleur via ${nbAdmis}
+                    -->
+                    <div class="stat-value" th:text="${nbAdmis != null ? nbAdmis : '—'}">0</div>
+                    <div class="stat-label">Admis</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon refuse"><i class="bi bi-x-circle"></i></div>
+                <div>
+                    <div class="stat-value" th:text="${nbRefuses != null ? nbRefuses : '—'}">0</div>
+                    <div class="stat-label">Non admis</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon warning"><i class="bi bi-dash-circle"></i></div>
+                <div>
+                    <div class="stat-value" th:text="${nbSansNotes != null ? nbSansNotes : '—'}">0</div>
+                    <div class="stat-label">Sans notes</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+        <div class="search-wrapper">
+            <i class="bi bi-search"></i>
+            <input type="text" class="search-input" placeholder="Rechercher par nom, matricule…" id="searchInput">
+        </div>
+<!--        <a th:href="@{/etudiants/multi}" class="btn-outline-gold">-->
+<!--            <i class="bi bi-people-fill me-1"></i> Saisi multiple-->
+<!--        </a>-->
+    </div>
+
+    <!-- Table -->
+    <div class="table-card">
+        <table class="table" id="etudiantsTable">
+            <thead>
+            <tr>
+                <th>Matricule</th>
+                <th>Nom</th>
+                <th>Prénom</th>
+                <th>Âge</th>
+                <th>Moyenne</th>
+                <th>Statut</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="etudiant : ${etudiants}">
+                <td><span class="matricule-badge" th:text="${etudiant.matricule}">ETU001</span></td>
+                <td th:text="${etudiant.nom}">Dupont</td>
+                <td th:text="${etudiant.prenom}">Jean</td>
+                <td th:text="${etudiant.age}">20</td>
+                <td>
+                    <!--
+                        ⚠️ Remplacer etudiant.calculerMoyenneGenerale() par moyennesMap[etudiant.id]
+                        Ajoutez dans le contrôleur :
+                        Map<Long,Double> moyennesMap = etudiantService.getMoyennesMap();
+                        model.addAttribute("moyennesMap", moyennesMap);
+                    -->
+                    <span class="badge-note success"
+                          th:if="${moyennesMap != null and moyennesMap[etudiant.id] != null and moyennesMap[etudiant.id] >= 10}"
+                          th:text="${#numbers.formatDecimal(moyennesMap[etudiant.id], 1, 2)}">15.5</span>
+                    <span class="badge-note danger"
+                          th:if="${moyennesMap != null and moyennesMap[etudiant.id] != null and moyennesMap[etudiant.id] < 10 and moyennesMap[etudiant.id] > 0}"
+                          th:text="${#numbers.formatDecimal(moyennesMap[etudiant.id], 1, 2)}">7.5</span>
+                    <span class="badge-note pending"
+                          style="background:rgba(251,99,64,0.1);color:#fb6340;border:1px solid rgba(251,99,64,0.2);"
+                          th:if="${moyennesMap == null or moyennesMap[etudiant.id] == null or moyennesMap[etudiant.id] == 0}">—</span>
+                </td>
+                <td>
+                            <span class="badge-status admis"
+                                  th:if="${admisMap != null and admisMap[etudiant.id] == true}">
+                                <i class="bi bi-check-circle me-1"></i>Admis
+                            </span>
+                    <span class="badge-status refuse"
+                          th:if="${admisMap != null and admisMap[etudiant.id] == false and moyennesMap != null and moyennesMap[etudiant.id] > 0}">
+                                <i class="bi bi-x-circle me-1"></i>Non admis
+                            </span>
+                    <span class="badge-status pending"
+                          th:if="${moyennesMap == null or moyennesMap[etudiant.id] == null or moyennesMap[etudiant.id] == 0}">
+                                <i class="bi bi-dash-circle me-1"></i>Sans notes
+                            </span>
+                </td>
+                <td>
+                    <div class="d-flex gap-1">
+                        <a th:href="@{'/etudiants/' + ${etudiant.id}}" class="action-btn" title="Voir">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        <a th:href="@{'/etudiants/' + ${etudiant.id} + '/modifier'}" class="action-btn" title="Modifier">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <a th:href="@{'/etudiants/' + ${etudiant.id} + '/supprimer'}"
+                           class="action-btn danger"
+                           onclick="return confirm('Supprimer cet étudiant ?')"
+                           title="Supprimer">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(etudiants)}">
+                <td colspan="7">
+                    <div class="empty-state">
+                        <i class="bi bi-people d-block"></i>
+                        <p>Aucun étudiant enregistré</p>
+                        <a th:href="@{/etudiants/nouveau}" class="btn-gold mt-2 d-inline-block">
+                            <i class="bi bi-person-plus me-1"></i> Ajouter le premier étudiant
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="page-footer">
+        <a th:href="@{/menu}" class="btn-outline-gold">
+            <i class="bi bi-arrow-left me-1"></i> Menu
+        </a>
+<!--        <div class="d-flex gap-2">-->
+<!--            <a th:href="@{/etudiants/nouveau}" class="btn-gold">-->
+<!--                <i class="bi bi-person-plus me-1"></i> Nouvel étudiant-->
+<!--            </a>-->
+<!--            <a th:href="@{/etudiants/notes-saisie}" class="btn-outline-gold">-->
+<!--                <i class="bi bi-people-fill me-1"></i> Saisie multiple-->
+<!--            </a>-->
+<!--        </div>-->
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.getElementById('searchInput').addEventListener('keyup', function () {
+        const filter = this.value.toLowerCase();
+        document.querySelectorAll('#etudiantsTable tbody tr').forEach(row => {
+            row.style.display = row.textContent.toLowerCase().includes(filter) ? '' : 'none';
+        });
+    });
+</script>
+</body>
+</html>

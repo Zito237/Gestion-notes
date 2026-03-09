@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle}">Saisie par Matière</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0f1117; --bg-card: #1a1d27; --bg-surface: #22263a;
+            --accent-gold: #c9a84c; --accent-gold-light: #e8c97a;
+            --accent-green: #2dce89; --accent-red: #f5365c;
+            --accent-orange: #fb6340; --accent-blue: #5e72e4;
+            --text-primary: #e8e6e1; --text-muted: #8b8fa8;
+            --border: rgba(201,168,76,0.15);
+        }
+        body { background-color: var(--bg-main); color: var(--text-primary); font-family: 'DM Sans', sans-serif; font-weight: 300; min-height: 100vh; }
+        .navbar { background: linear-gradient(90deg, #0f1117 0%, #1a1d27 100%) !important; border-bottom: 1px solid var(--border); padding: 1rem 0; }
+        .navbar-brand { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--accent-gold) !important; }
+        .nav-link { color: var(--text-muted) !important; font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; }
+        .nav-link:hover { color: var(--accent-gold) !important; }
+
+        /* CENTER CARD (sélection matière) */
+        .page-wrapper { min-height: calc(100vh - 65px); display: flex; align-items: flex-start; justify-content: center; padding: 3rem 1rem; }
+        .center-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 540px; overflow: hidden; }
+        .center-card-header { padding: 1.75rem 2rem; border-bottom: 1px solid var(--border); background: linear-gradient(135deg, rgba(45,206,137,0.07), rgba(45,206,137,0.02)); }
+        .center-card-header h3 { font-family: 'Playfair Display', serif; font-size: 1.6rem; margin: 0; }
+        .center-card-header .subtitle { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
+        .center-card-body { padding: 2rem; }
+        .center-card-footer { padding: 1rem 2rem; border-top: 1px solid var(--border); font-size: 0.75rem; color: var(--text-muted); }
+
+        /* FORM CONTROLS */
+        .form-label { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+        .form-select { background: var(--bg-surface); border: 1px solid rgba(255,255,255,0.08); border-radius: 9px; color: var(--text-primary); padding: 0.65rem 1rem; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; width: 100%; transition: border-color 0.2s, box-shadow 0.2s; }
+        .form-select:focus { outline: none; border-color: var(--accent-gold); box-shadow: 0 0 0 3px rgba(201,168,76,0.12); background: var(--bg-surface); color: var(--text-primary); }
+        .form-select option { background: var(--bg-surface); }
+        .form-text { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
+
+        .form-control { background: var(--bg-surface); border: 1px solid rgba(255,255,255,0.08); border-radius: 9px; color: var(--text-primary); padding: 0.6rem 1rem; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; text-align: center; font-weight: 500; transition: border-color 0.2s, box-shadow 0.2s; }
+        .form-control::placeholder { color: var(--text-muted); font-weight: 300; }
+        .form-control:focus { outline: none; border-color: var(--accent-gold); box-shadow: 0 0 0 3px rgba(201,168,76,0.12); background: var(--bg-surface); color: var(--text-primary); }
+        .form-control.is-invalid { border-color: var(--accent-red) !important; }
+
+        /* PREVIEW BOX */
+        .preview-box { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.25rem; font-size: 0.88rem; color: var(--text-muted); margin: 1.25rem 0; min-height: 60px; transition: border-color 0.2s; }
+        .preview-box.active { border-color: rgba(45,206,137,0.3); }
+
+        /* INFO BOX */
+        .info-box { background: rgba(201,168,76,0.05); border: 1px solid rgba(201,168,76,0.15); border-radius: 10px; padding: 0.9rem 1.25rem; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+        .info-box .info-title { color: var(--accent-gold); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; }
+
+        /* FULL PAGE (saisie form) */
+        .page-header { padding: 2.5rem 0 1.5rem; border-bottom: 1px solid var(--border); margin-bottom: 2rem; }
+        .page-title { font-family: 'Playfair Display', serif; font-size: 1.9rem; margin: 0; }
+        .page-title span { color: var(--accent-gold); }
+
+        /* STAT MINI */
+        .mini-stat { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; text-align: center; }
+        .mini-stat .val { font-family: 'Playfair Display', serif; font-size: 1.8rem; color: var(--text-primary); }
+        .mini-stat .lbl { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-top: 2px; }
+
+        /* TABLE */
+        .table-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 1.5rem; }
+        .table { margin: 0; color: var(--text-primary); }
+        .table thead th { background: var(--bg-surface); color: var(--text-muted); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; border: none; padding: 0.85rem 1.2rem; }
+        .table tbody tr { border-top: 1px solid rgba(255,255,255,0.04); }
+        .table tbody td { padding: 0.75rem 1.2rem; vertical-align: middle; border: none; font-size: 0.88rem; }
+        .num-badge { width: 26px; height: 26px; border-radius: 6px; background: rgba(201,168,76,0.1); color: var(--accent-gold); border: 1px solid rgba(201,168,76,0.2); display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 500; }
+        .mat-badge { display: inline-block; padding: 2px 8px; border-radius: 5px; font-size: 0.78rem; background: rgba(139,143,168,0.1); color: var(--text-muted); border: 1px solid rgba(139,143,168,0.15); }
+
+        .statut-badge { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 0.75rem; }
+        .statut-badge.ok      { background: rgba(45,206,137,0.1); color: var(--accent-green); border: 1px solid rgba(45,206,137,0.2); }
+        .statut-badge.ko      { background: rgba(245,54,92,0.1);  color: var(--accent-red);   border: 1px solid rgba(245,54,92,0.2); }
+        .statut-badge.pending { background: rgba(251,99,64,0.1);  color: var(--accent-orange); border: 1px solid rgba(251,99,64,0.2); }
+
+        /* TOOLBAR STICKY */
+        .form-toolbar { position: sticky; bottom: 0; background: var(--bg-main); border-top: 1px solid var(--border); padding: 1rem 0; display: flex; justify-content: space-between; align-items: center; z-index: 10; }
+
+        /* BUTTONS */
+        .btn-gold { background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-gold-light) 100%); color: #0f1117; border: none; font-weight: 500; font-size: 0.88rem; padding: 0.6rem 1.3rem; border-radius: 9px; transition: opacity 0.2s, transform 0.15s; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-gold:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn-gold:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+        .btn-outline-gold { background: transparent; color: var(--accent-gold); border: 1px solid rgba(201,168,76,0.4); font-size: 0.88rem; padding: 0.6rem 1.3rem; border-radius: 9px; transition: all 0.2s; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-outline-gold:hover { background: rgba(201,168,76,0.1); }
+        .btn-outline-neutral { background: transparent; color: var(--text-muted); border: 1px solid rgba(255,255,255,0.1); font-size: 0.88rem; padding: 0.6rem 1.3rem; border-radius: 9px; transition: all 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-outline-neutral:hover { color: var(--text-primary); border-color: rgba(255,255,255,0.2); }
+        .btn-outline-green { background: transparent; color: var(--accent-green); border: 1px solid rgba(45,206,137,0.35); font-size: 0.88rem; padding: 0.6rem 1.3rem; border-radius: 9px; transition: all 0.2s; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-outline-green:hover { background: rgba(45,206,137,0.08); }
+
+        .step-indicator { display: flex; align-items: center; gap: 6px; margin-bottom: 1.5rem; }
+        .step { width: 6px; height: 6px; border-radius: 50%; background: var(--bg-surface); }
+        .step.active { background: var(--accent-gold); width: 18px; border-radius: 3px; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/}"><i class="bi bi-journal-text me-2"></i>Gestion des Notes</a>
+        <div class="navbar-nav ms-auto">
+            <!-- Retour contextuel selon le mode -->
+            <a class="nav-link" th:href="@{/notes}" th:if="${matiere == null}"><i class="bi bi-arrow-left me-1"></i>Retour aux notes</a>
+            <a class="nav-link" th:href="@{/notes/saisie-par-matiere}" th:if="${matiere != null}"><i class="bi bi-arrow-left me-1"></i>Retour</a>
+        </div>
+    </div>
+</nav>
+
+<!-- ===== MODE A : SÉLECTION MATIÈRE ===== -->
+<div th:if="${matiere == null}" class="page-wrapper">
+    <div class="center-card">
+        <div class="center-card-header">
+            <div class="step-indicator">
+                <div class="step active"></div><div class="step"></div><div class="step"></div>
+            </div>
+            <h3><i class="bi bi-pencil-square me-2" style="color:var(--accent-green)"></i>Saisie par <span style="color:var(--accent-gold)">Matière</span></h3>
+            <div class="subtitle">Saisir les notes de tous les étudiants pour un examen</div>
+        </div>
+        <div class="center-card-body">
+            <div class="info-box">
+                <div class="info-title"><i class="bi bi-info-circle me-1"></i>Fonctionnement</div>
+                Sélectionnez une matière puis saisissez les notes de tous les étudiants en une seule opération. Idéal après un examen.
+            </div>
+
+            <form th:action="@{/notes/saisie-par-matiere}" method="post">
+                <label class="form-label"><i class="bi bi-book me-1"></i>Matière *</label>
+                <select class="form-select" id="matiereId" name="matiereId" required>
+                    <option value="">Choisir une matière…</option>
+                    <option th:each="m : ${matieres}" th:value="${m.id}"
+                            th:text="${m.code + ' — ' + m.nom + '  (coef. ' + m.coef + ')'}"></option>
+                </select>
+                <div class="form-text">Tous les étudiants recevront une note dans cette matière</div>
+
+                <div class="preview-box" id="previewBox">
+                    <span id="previewText" style="color:var(--text-muted);">Sélectionnez une matière pour continuer…</span>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <a th:href="@{/notes}" class="btn-outline-neutral"><i class="bi bi-x-circle"></i> Annuler</a>
+                    <button type="submit" class="btn-gold" id="continueBtn" disabled>
+                        <i class="bi bi-arrow-right-circle"></i> Continuer vers la saisie
+                    </button>
+                </div>
+            </form>
+        </div>
+        <div class="center-card-footer"><i class="bi bi-lightning me-1"></i>Fonctionnalité de saisie rapide par examen</div>
+    </div>
+</div>
+
+<!-- ===== MODE B : FORMULAIRE DE SAISIE ===== -->
+<div th:if="${matiere != null}" class="container">
+    <div class="page-header d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="page-title">Notes — <span th:text="${matiere.nom}">Mathématiques</span></h1>
+            <p style="font-size:0.85rem;color:var(--text-muted);margin:4px 0 0;">
+                Coefficient
+                <span style="color:var(--accent-gold);font-weight:500;" th:text="${matiere.coef}">4</span>
+                · Code <span style="color:var(--text-primary);" th:text="${matiere.code}">MAT101</span>
+            </p>
+        </div>
+        <div style="background:rgba(45,206,137,0.08);border:1px solid rgba(45,206,137,0.2);border-radius:8px;padding:6px 14px;font-size:0.85rem;color:var(--accent-green);">
+            <i class="bi bi-people me-1"></i><span th:text="${etudiants.size()}">0</span> étudiants
+        </div>
+    </div>
+
+    <div class="info-box mb-4">
+        <div class="info-title"><i class="bi bi-exclamation-triangle me-1"></i>Instructions</div>
+        Entrez les notes sur 20 pour chaque étudiant. Laissez vide si absent ou sans note. Cliquez sur "Vérifier" avant d'enregistrer.
+    </div>
+
+    <form th:action="@{/notes/saisie-multiple}" method="post" id="notesForm">
+        <input type="hidden" name="matiereId" th:value="${matiere.id}">
+
+        <!-- Stats temps réel -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="mini-stat">
+                    <div class="val" th:text="${etudiants.size()}">0</div>
+                    <div class="lbl">Étudiants</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="mini-stat">
+                    <div class="val" id="notesSaisies">0</div>
+                    <div class="lbl">Saisies</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="mini-stat">
+                    <div class="val" id="moyenneSaisie">—</div>
+                    <div class="lbl">Moyenne</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="mini-stat">
+                    <div class="val" id="validesSaisis" style="color:var(--accent-green)">0</div>
+                    <div class="lbl">Validés</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Matricule</th>
+                    <th>Étudiant</th>
+                    <th>Note /20</th>
+                    <th>Statut</th>
+                    <th>Existante</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="etudiant, stat : ${etudiants}">
+                    <td><span class="num-badge" th:text="${stat.count}">1</span></td>
+                    <td><span class="mat-badge" th:text="${etudiant.matricule}">ETU001</span></td>
+                    <td th:text="${etudiant.nom + ' ' + etudiant.prenom}">Jean Dupont</td>
+                    <td style="width:140px;">
+                        <input type="number" class="form-control note-input"
+                               name="valeurs" step="0.1" min="0" max="20" placeholder="—">
+                        <input type="hidden" name="etudiantIds" th:value="${etudiant.id}">
+                    </td>
+                    <td>
+                                <span class="statut-badge pending" th:id="'statut_' + ${etudiant.id}">
+                                    <i class="bi bi-dash-circle me-1"></i>Non saisi
+                                </span>
+                    </td>
+                    <td>
+                                <span th:if="${notesExistantes != null and !notesExistantes.?[etudiant.id == #this.etudiant.id].isEmpty()}"
+                                      style="font-size:0.82rem;color:var(--accent-gold);">
+                                    <i class="bi bi-pencil me-1"></i>
+                                    <span th:text="${#numbers.formatDecimal(notesExistantes.?[etudiant.id == #this.etudiant.id][0].valeur, 1, 2)}">15.5</span>/20
+                                </span>
+                        <span th:if="${notesExistantes == null or notesExistantes.?[etudiant.id == #this.etudiant.id].isEmpty()}"
+                              style="font-size:0.8rem;color:var(--text-muted);">—</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="form-toolbar">
+            <a th:href="@{/notes/saisie-par-matiere}" class="btn-outline-neutral"><i class="bi bi-arrow-left"></i> Retour</a>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn-outline-green" onclick="validerSaisie()">
+                    <i class="bi bi-check-circle"></i> Vérifier
+                </button>
+                <button type="submit" class="btn-gold" id="submitBtn" disabled>
+                    <i class="bi bi-save"></i> Enregistrer toutes les notes
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:inline="javascript">
+    // MODE A — sélection matière
+    const matiereSelect = document.getElementById('matiereId');
+    const continueBtn   = document.getElementById('continueBtn');
+    const previewBox    = document.getElementById('previewBox');
+    const nbEtudiants   = /*[[${etudiants?.size() ?: 0}]]*/ 0;
+
+    if (matiereSelect) {
+        matiereSelect.addEventListener('change', function () {
+            if (this.value) {
+                continueBtn.disabled = false;
+                previewBox.classList.add('active');
+                document.getElementById('previewText').innerHTML =
+                    `<i class="bi bi-check-circle" style="color:var(--accent-green)"></i>
+                    <strong style="color:var(--text-primary)">${nbEtudiants} étudiant(s)</strong> concerné(s) —
+                    cliquez sur "Continuer" pour saisir les notes.`;
+            } else {
+                continueBtn.disabled = true;
+                previewBox.classList.remove('active');
+                document.getElementById('previewText').textContent = 'Sélectionnez une matière pour continuer…';
+            }
+        });
+    }
+
+    // MODE B — saisie des notes
+    const noteInputs      = document.querySelectorAll('.note-input');
+    const submitBtn       = document.getElementById('submitBtn');
+    const notesSaisiesEl  = document.getElementById('notesSaisies');
+    const moyenneEl       = document.getElementById('moyenneSaisie');
+    const validesEl       = document.getElementById('validesSaisis');
+
+    function updateStats() {
+        let count = 0, sum = 0, valides = 0;
+        noteInputs.forEach(input => {
+            const v = parseFloat(input.value);
+            const etudiantId = input.closest('tr').querySelector('input[name="etudiantIds"]').value;
+            const badge = document.getElementById('statut_' + etudiantId);
+            if (!isNaN(v) && v >= 0 && v <= 20) {
+                count++; sum += v;
+                if (v >= 10) valides++;
+                if (badge) {
+                    badge.className = 'statut-badge ' + (v >= 10 ? 'ok' : 'ko');
+                    badge.innerHTML = v >= 10
+                        ? '<i class="bi bi-check-circle me-1"></i>Validé'
+                        : '<i class="bi bi-x-circle me-1"></i>Échec';
+                }
+            } else if (input.value === '' && badge) {
+                badge.className = 'statut-badge pending';
+                badge.innerHTML = '<i class="bi bi-dash-circle me-1"></i>Non saisi';
+            }
+        });
+        if (notesSaisiesEl) notesSaisiesEl.textContent = count;
+        if (moyenneEl)      moyenneEl.textContent = count > 0 ? (sum / count).toFixed(1) : '—';
+        if (validesEl)      validesEl.textContent  = valides;
+        if (submitBtn)      submitBtn.disabled = count === 0;
+    }
+
+    function validerSaisie() {
+        let ok = true;
+        noteInputs.forEach((input, i) => {
+            if (input.value.trim() !== '') {
+                const v = parseFloat(input.value);
+                if (isNaN(v) || v < 0 || v > 20) {
+                    input.classList.add('is-invalid');
+                    ok = false;
+                } else {
+                    input.classList.remove('is-invalid');
+                }
+            }
+        });
+        if (ok) {
+            if (submitBtn) submitBtn.disabled = false;
+            alert('✓ Toutes les notes sont valides. Vous pouvez enregistrer.');
+        } else {
+            alert('✗ Certaines notes sont invalides (doivent être entre 0 et 20).');
+        }
+    }
+
+    noteInputs.forEach(input => input.addEventListener('input', updateStats));
+    updateStats();
+</script>
+</body>
+</html>

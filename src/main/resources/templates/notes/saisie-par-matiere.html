@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle}">Saisie par Matière</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}">
+                <i class="bi bi-journal-text"></i> Gestion des Notes
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" th:href="@{/notes}"><i class="bi bi-arrow-left"></i> Retour aux notes</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow">
+                    <div class="card-header bg-success text-white">
+                        <h3 class="mb-0"><i class="bi bi-pencil-square"></i> Saisie des Notes par Matière</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i>
+                            <strong>Fonctionnalité :</strong> Saisir les notes de tous les étudiants pour une matière spécifique.
+                            Idéal pour saisir les résultats d'un examen.
+                        </div>
+
+                        <form th:action="@{/notes/saisie-par-matiere}" method="post">
+                            <div class="mb-4">
+                                <label for="matiereId" class="form-label">
+                                    <i class="bi bi-book"></i> Sélectionner une matière *
+                                </label>
+                                <select class="form-select" id="matiereId" name="matiereId" required>
+                                    <option value="">Choisir une matière...</option>
+                                    <option th:each="matiere : ${matieres}" 
+                                            th:value="${matiere.id}"
+                                            th:text="${matiere.code + ' - ' + matiere.nom + ' (coef: ' + matiere.coef + ')'}">
+                                    </option>
+                                </select>
+                                <div class="form-text">Tous les étudiants recevront une note dans cette matière</div>
+                            </div>
+
+                            <!-- Aperçu des étudiants -->
+                            <div class="card mb-3">
+                                <div class="card-header bg-light">
+                                    <h6 class="mb-0"><i class="bi bi-people"></i> Étudiants concernés</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div id="studentsPreview" class="text-muted">
+                                        Sélectionnez une matière pour voir la liste des étudiants...
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between">
+                                <a th:href="@{/notes}" class="btn btn-outline-secondary">
+                                    <i class="bi bi-x-circle"></i> Annuler
+                                </a>
+                                <button type="submit" class="btn btn-success" id="continueBtn" disabled>
+                                    <i class="bi bi-arrow-right-circle"></i> Continuer vers la saisie
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="card-footer text-muted">
+                        <small>Cette fonctionnalité générera un formulaire avec tous les étudiants pour la matière sélectionnée</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:inline="javascript">
+        const matiereSelect = document.getElementById('matiereId');
+        const continueBtn = document.getElementById('continueBtn');
+        const studentsPreview = document.getElementById('studentsPreview');
+        const etudiants = /*[[${etudiants?.size() ?: 0}]]*/ 0;
+
+        matiereSelect.addEventListener('change', function() {
+            const matiereId = this.value;
+            
+            if (matiereId) {
+                continueBtn.disabled = false;
+                studentsPreview.innerHTML = `
+                    <div class="text-center">
+                        <i class="bi bi-check-circle text-success"></i>
+                        <strong>${etudiants} étudiant(s) concerné(s)</strong><br>
+                        <small class="text-muted">
+                            Vous allez pouvoir saisir les notes pour tous les ${etudiants} étudiants
+                        </small>
+                        <hr>
+                        <p>Cliquez sur "Continuer" pour accéder au formulaire de saisie complète</p>
+                    </div>
+                `;
+            } else {
+                continueBtn.disabled = true;
+                studentsPreview.innerHTML = 'Sélectionnez une matière pour voir la liste des étudiants...';
+            }
+        });
+    </script>
+</body>
+</html>

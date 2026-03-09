@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle}">Formulaire Note</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-main: #0f1117; --bg-card: #1a1d27; --bg-surface: #22263a;
+            --accent-gold: #c9a84c; --accent-gold-light: #e8c97a;
+            --accent-green: #2dce89; --accent-red: #f5365c;
+            --accent-orange: #fb6340; --accent-blue: #5e72e4;
+            --text-primary: #e8e6e1; --text-muted: #8b8fa8;
+            --border: rgba(201,168,76,0.15);
+        }
+        body { background-color: var(--bg-main); color: var(--text-primary); font-family: 'DM Sans', sans-serif; font-weight: 300; min-height: 100vh; }
+        .navbar { background: linear-gradient(90deg, #0f1117 0%, #1a1d27 100%) !important; border-bottom: 1px solid var(--border); padding: 1rem 0; }
+        .navbar-brand { font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--accent-gold) !important; }
+        .nav-link { color: var(--text-muted) !important; font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; }
+        .nav-link:hover { color: var(--accent-gold) !important; }
+
+        .page-wrapper { min-height: calc(100vh - 65px); display: flex; align-items: flex-start; justify-content: center; padding: 3rem 1rem; }
+        .form-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 620px; overflow: hidden; }
+        .form-card-header { padding: 1.5rem 2rem; border-bottom: 1px solid var(--border); background: linear-gradient(135deg, rgba(94,114,228,0.08), rgba(94,114,228,0.02)); }
+        .form-card-header h3 { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin: 0; color: var(--text-primary); }
+        .form-card-header .subtitle { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
+        .form-card-body { padding: 2rem; }
+
+        .form-label { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+        .form-control, .form-select {
+            background: var(--bg-surface); border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 9px; color: var(--text-primary);
+            padding: 0.65rem 1rem; font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-control::placeholder { color: var(--text-muted); }
+        .form-control:focus, .form-select:focus { background: var(--bg-surface); border-color: var(--accent-gold); box-shadow: 0 0 0 3px rgba(201,168,76,0.12); color: var(--text-primary); }
+        .form-select option { background: var(--bg-surface); }
+        .input-group-text { background: var(--bg-surface); border: 1px solid rgba(255,255,255,0.08); color: var(--text-muted); border-radius: 0 9px 9px 0; }
+        .form-control.rounded-end-0 { border-radius: 9px 0 0 9px; }
+        .form-text { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
+        .text-danger { font-size: 0.78rem; color: var(--accent-red) !important; margin-top: 4px; }
+
+        /* PREVIEW */
+        .preview-card { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; margin-bottom: 1.5rem; min-height: 80px; transition: border-color 0.3s; }
+        .preview-card.active { border-color: rgba(201,168,76,0.35); }
+        .preview-placeholder { color: var(--text-muted); font-size: 0.88rem; text-align: center; padding: 0.5rem 0; }
+        .preview-label { font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 3px; }
+        .preview-value { font-size: 0.95rem; color: var(--text-primary); font-weight: 500; }
+        .preview-big { font-family: 'Playfair Display', serif; font-size: 2.5rem; line-height: 1; }
+        .preview-big.success { color: var(--accent-green); }
+        .preview-big.danger  { color: var(--accent-red); }
+        .divider-v { width: 1px; background: var(--border); align-self: stretch; }
+
+        /* INFO BOX */
+        .info-box { background: rgba(251,99,64,0.06); border: 1px solid rgba(251,99,64,0.18); border-radius: 10px; padding: 1rem 1.25rem; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+        .info-box ul { margin: 0.4rem 0 0; padding-left: 1.2rem; }
+        .info-box ul li { margin-bottom: 2px; }
+
+        /* ERROR */
+        .error-block { background: rgba(245,54,92,0.07); border: 1px solid rgba(245,54,92,0.2); border-radius: 10px; padding: 0.9rem 1.2rem; color: var(--accent-red); font-size: 0.88rem; margin-bottom: 1.5rem; }
+
+        .form-sep { border-color: var(--border); margin: 1.5rem 0; }
+
+        /* BUTTONS */
+        .btn-gold { background: linear-gradient(135deg, var(--accent-gold) 0%, var(--accent-gold-light) 100%); color: #0f1117; border: none; font-weight: 500; font-size: 0.88rem; padding: 0.6rem 1.4rem; border-radius: 9px; transition: opacity 0.2s, transform 0.15s; cursor: pointer; }
+        .btn-gold:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn-outline-neutral { background: transparent; color: var(--text-muted); border: 1px solid rgba(255,255,255,0.1); font-size: 0.88rem; padding: 0.6rem 1.4rem; border-radius: 9px; transition: all 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-outline-neutral:hover { color: var(--text-primary); border-color: rgba(255,255,255,0.2); }
+        .form-card-footer { padding: 1rem 2rem; border-top: 1px solid var(--border); font-size: 0.75rem; color: var(--text-muted); }
+
+        .step-indicator { display: flex; align-items: center; gap: 6px; margin-bottom: 1.5rem; }
+        .step { width: 6px; height: 6px; border-radius: 50%; background: var(--bg-surface); }
+        .step.active { background: var(--accent-gold); width: 18px; border-radius: 3px; }
+    </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/}"><i class="bi bi-journal-text me-2"></i>Gestion des Notes</a>
+        <div class="navbar-nav ms-auto">
+            <a class="nav-link" th:href="@{/notes}"><i class="bi bi-arrow-left me-1"></i>Retour à la liste</a>
+        </div>
+    </div>
+</nav>
+
+<div class="page-wrapper">
+    <div class="form-card">
+        <div class="form-card-header">
+            <div class="step-indicator">
+                <div class="step active"></div><div class="step"></div><div class="step"></div>
+            </div>
+            <h3><i class="bi bi-pencil-square me-2" style="color:var(--accent-blue)"></i>Nouvelle Note</h3>
+            <div class="subtitle">Enregistrement d'une note pour un étudiant</div>
+        </div>
+
+        <div class="form-card-body">
+            <div th:if="${error != null}" class="error-block">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${error}">Erreur</span>
+            </div>
+
+            <!-- PREVIEW -->
+            <div class="preview-card" id="previewCard">
+                <div class="preview-placeholder" id="previewPlaceholder">
+                    <i class="bi bi-eye me-1"></i>Sélectionnez un étudiant, une matière et entrez une note pour voir l'aperçu
+                </div>
+                <div id="previewContent" style="display:none;">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-5">
+                            <div class="preview-label">Étudiant</div>
+                            <div class="preview-value" id="prvEtudiant">—</div>
+                            <div class="preview-label mt-2">Matière</div>
+                            <div class="preview-value" id="prvMatiere">—</div>
+                        </div>
+                        <div class="divider-v mx-2"></div>
+                        <div class="col text-center">
+                            <div class="preview-label">Note</div>
+                            <div class="preview-big" id="prvNote">—</div>
+                            <div style="font-size:0.75rem;color:var(--text-muted)">/ 20</div>
+                        </div>
+                        <div class="divider-v mx-2"></div>
+                        <div class="col text-center">
+                            <div class="preview-label">Pondérée</div>
+                            <div class="preview-big" id="prvPond" style="color:var(--accent-gold)">—</div>
+                            <div style="font-size:0.72rem;color:var(--text-muted)" id="prvStatut">—</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <form th:action="@{/notes}" method="post" th:object="${note}">
+                <div class="mb-3">
+                    <label for="etudiant" class="form-label"><i class="bi bi-person me-1"></i>Étudiant *</label>
+                    <select class="form-select" id="etudiant" th:field="*{etudiant}" required>
+                        <option value="">Sélectionner un étudiant…</option>
+                        <option th:each="e : ${etudiants}" th:value="${e.id}"
+                                th:text="${e.matricule + ' — ' + e.nom + ' ' + e.prenom}"></option>
+                    </select>
+                    <div th:if="${#fields.hasErrors('etudiant')}" class="text-danger"><span th:errors="*{etudiant}"></span></div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="matiere" class="form-label"><i class="bi bi-book me-1"></i>Matière *</label>
+                    <select class="form-select" id="matiere" th:field="*{matiere}" required>
+                        <option value="">Sélectionner une matière…</option>
+                        <option th:each="m : ${matieres}" th:value="${m.id}"
+                                th:text="${m.code + ' — ' + m.nom + '  (coef. ' + m.coef + ')'}"></option>
+                    </select>
+                    <div th:if="${#fields.hasErrors('matiere')}" class="text-danger"><span th:errors="*{matiere}"></span></div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="valeur" class="form-label"><i class="bi bi-123 me-1"></i>Note *</label>
+                    <div class="input-group">
+                        <input type="number" class="form-control rounded-end-0" id="valeur" th:field="*{valeur}"
+                               step="0.1" min="0" max="20" required placeholder="0.0 – 20.0">
+                        <span class="input-group-text">/ 20</span>
+                    </div>
+                    <div class="form-text">La note doit être entre 0 et 20</div>
+                    <div th:if="${#fields.hasErrors('valeur')}" class="text-danger"><span th:errors="*{valeur}"></span></div>
+                </div>
+
+                <div class="info-box">
+                    <i class="bi bi-exclamation-triangle me-1" style="color:var(--accent-orange)"></i>
+                    <strong style="color:var(--accent-orange)">Important</strong>
+                    <ul>
+                        <li>Un étudiant ne peut avoir qu'une seule note par matière</li>
+                        <li>Si une note existe déjà, elle sera mise à jour</li>
+                    </ul>
+                </div>
+
+                <hr class="form-sep">
+                <div class="d-flex justify-content-between align-items-center">
+                    <a th:href="@{/notes}" class="btn-outline-neutral"><i class="bi bi-x-circle"></i> Annuler</a>
+                    <button type="submit" class="btn-gold"><i class="bi bi-save me-1"></i> Enregistrer la note</button>
+                </div>
+            </form>
+        </div>
+        <div class="form-card-footer"><i class="bi bi-lock me-1"></i> * Champs obligatoires</div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script th:inline="javascript">
+    const etudiants = /*[[${etudiants}]]*/ [];
+    const matieres  = /*[[${matieres}]]*/  [];
+
+    const selEtudiant = document.getElementById('etudiant');
+    const selMatiere  = document.getElementById('matiere');
+    const inputVal    = document.getElementById('valeur');
+    const previewCard = document.getElementById('previewCard');
+    const previewPH   = document.getElementById('previewPlaceholder');
+    const previewCT   = document.getElementById('previewContent');
+
+    function updatePreview() {
+        const et = etudiants.find(e => e.id == selEtudiant.value);
+        const ma = matieres.find(m => m.id == selMatiere.value);
+        const v  = parseFloat(inputVal.value);
+
+        if (et && ma && !isNaN(v)) {
+            previewPH.style.display = 'none';
+            previewCT.style.display = 'block';
+            previewCard.classList.add('active');
+            document.getElementById('prvEtudiant').textContent = et.nom + ' ' + et.prenom;
+            document.getElementById('prvMatiere').textContent  = ma.nom;
+            const noteEl = document.getElementById('prvNote');
+            noteEl.textContent = v.toFixed(1);
+            noteEl.className = 'preview-big ' + (v >= 10 ? 'success' : 'danger');
+            document.getElementById('prvPond').textContent    = (v * ma.coef).toFixed(1);
+            document.getElementById('prvStatut').textContent  = v >= 10 ? '✓ Validé' : '✗ Échec';
+            document.getElementById('prvStatut').style.color  = v >= 10 ? 'var(--accent-green)' : 'var(--accent-red)';
+        } else if (et && ma) {
+            previewPH.style.display = 'block';
+            previewCT.style.display = 'none';
+            previewCard.classList.remove('active');
+            previewPH.innerHTML = '<i class="bi bi-pencil me-1"></i>' + et.nom + ' ' + et.prenom + ' — ' + ma.nom + ' — entrez la note';
+        } else {
+            previewPH.style.display = 'block';
+            previewCT.style.display = 'none';
+            previewCard.classList.remove('active');
+            previewPH.innerHTML = '<i class="bi bi-eye me-1"></i>Sélectionnez un étudiant, une matière et entrez une note pour voir l\'aperçu';
+        }
+    }
+
+    selEtudiant.addEventListener('change', updatePreview);
+    selMatiere.addEventListener('change', updatePreview);
+    inputVal.addEventListener('input', updatePreview);
+</script>
+</body>
+</html>
