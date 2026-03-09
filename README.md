@@ -2,19 +2,18 @@
 
 ## 📌 Contexte
 
-Ce projet a été réalisé dans le cadre du cours **INF463 : Programmation
- Java .
+Ce projet a été réalisé dans le cadre du cours **INF463 : Programmation Java**.
 
-L'objectif est de concevoir une application en **Programmation Orientée
-Objet (POO)** permettant de **gérer les notes des étudiants d'une
-classe**.
+L'objectif est de concevoir une application en **Programmation Orientée Objet (POO)** permettant de **gérer les notes des étudiants d'une classe**.
 
-L'application permet : - d'enregistrer les étudiants - d'enregistrer les
-matières - de saisir les notes - de calculer les moyennes - d'afficher
-les résultats de la classe
+L'application permet :
+- d'enregistrer les étudiants
+- d'enregistrer les matières
+- de saisir les notes
+- de calculer les moyennes
+- d'afficher les résultats de la classe
 
-Le projet a été développé avec **Spring Boot** et **Thymeleaf** pour
-l'interface web.
+Le projet a été développé avec **Spring Boot** et **Thymeleaf** pour l'interface web.
 
 ------------------------------------------------------------------------
 
@@ -41,27 +40,38 @@ Les entités principales du système sont :
 
 ### Etudiant
 
-Attributs : - matricule - nom - prenom - age
+Attributs :
+- matricule
+- nom
+- prenom
+- age
 
 ### Matiere
 
-Attributs : - code - nom - coef (coefficient)
+Attributs :
+- code
+- nom
+- coef (coefficient)
 
 ### Note
 
-Attributs : - etudiant - matiere - valeur
+Attributs :
+- etudiant
+- matiere
+- valeur
 
-Une **note associe un étudiant à une matière avec une valeur
-numérique**.
+Une **note associe un étudiant à une matière avec une valeur numérique**.
 
 ------------------------------------------------------------------------
 
 ## 2️⃣ Repository
 
-Les repositories utilisent **Spring Data JPA** pour accéder à la base de
-données.
+Les repositories utilisent **Spring Data JPA** pour accéder à la base de données.
 
-Exemples : - EtudiantRepository - MatiereRepository - NoteRepository
+Exemples :
+- EtudiantRepository
+- MatiereRepository
+- NoteRepository
 
 ------------------------------------------------------------------------
 
@@ -80,14 +90,20 @@ La couche service contient la **logique métier** :
 
 Les contrôleurs gèrent les requêtes HTTP et les vues Thymeleaf.
 
-Exemples : - EtudiantController - NoteController - ResultatController
+Exemples :
+- EtudiantController
+- NoteController
+- ResultatController
 
 ------------------------------------------------------------------------
 
 ## 5️⃣ View (Thymeleaf)
 
-Les vues permettent d'afficher : - les étudiants - les notes - les
-résultats - les classements
+Les vues permettent d'afficher :
+- les étudiants
+- les notes
+- les résultats
+- les classements
 
 ------------------------------------------------------------------------
 
@@ -99,13 +115,17 @@ Deux fichiers sont utilisés pour initialiser la base.
 
 ## schema.sql
 
-Ce fichier contient **la création des tables** : - table etudiant -
-table matiere - table note
+Ce fichier contient **la création des tables** :
+- table etudiant
+- table matiere
+- table note
 
 ## data.sql
 
-Ce fichier contient **les données initiales** : - insertion des
-étudiants - insertion des matières - insertion des notes
+Ce fichier contient **les données initiales** :
+- insertion des étudiants
+- insertion des matières
+- insertion des notes
 
 Cela permet de **tester l'application directement au lancement**.
 
@@ -116,7 +136,6 @@ Cela permet de **tester l'application directement au lancement**.
 ## 1️⃣ Prérequis
 
 Installer :
-
 -   Java 17 ou plus
 -   Maven
 -   IntelliJ IDEA / Eclipse / VS Code
@@ -125,8 +144,8 @@ Installer :
 
 ## 2️⃣ Cloner le projet
 
-``` bash
-git clone <url_du_projet> ou dezziper le projet 
+```bash
+git clone <url_du_projet> ou dezziper le projet
 ```
 
 ------------------------------------------------------------------------
@@ -143,9 +162,9 @@ Le projet est un **projet Maven**.
 
 Si Maven est installé :
 
-``` bash
+```bash
 ./mvnw clean install
- Pas besoin si le projet est zipper
+Pas besoin si le projet est zipper
 ```
 
 ------------------------------------------------------------------------
@@ -154,7 +173,7 @@ Si Maven est installé :
 
 Exécuter la classe principale :
 
-``` bash
+```bash
 ./mvnw spring-boot:run
 ```
 
@@ -188,7 +207,10 @@ Password : java
 
 ## 1️⃣ Afficher les résultats par ordre de mérite
 
-Affiche : - Nom - Matricule - Moyenne
+Affiche :
+- Nom
+- Matricule
+- Moyenne
 
 Les étudiants sont triés par **moyenne décroissante**.
 
@@ -196,7 +218,9 @@ Les étudiants sont triés par **moyenne décroissante**.
 
 ## 2️⃣ Afficher le premier et le dernier de la classe
 
-Affiche : - le meilleur étudiant - le dernier étudiant
+Affiche :
+- le meilleur étudiant
+- le dernier étudiant
 
 avec leur **moyenne générale**.
 
@@ -206,7 +230,9 @@ avec leur **moyenne générale**.
 
 Un étudiant est **admis si sa moyenne ≥ 10**.
 
-Le système : - compte les admis - affiche leur liste
+Le système :
+-   compte les admis
+-   affiche leur liste
 
 ------------------------------------------------------------------------
 
@@ -219,5 +245,4 @@ moyenneClasse = somme des moyennes / nombre d'étudiants
 ## 5️⃣ Afficher les étudiants ayant une moyenne ≥ moyenne de classe
 
 Affiche les étudiants **au-dessus ou égaux à la moyenne générale**.
-
 
